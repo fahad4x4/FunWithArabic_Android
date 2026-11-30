@@ -18,7 +18,9 @@ import json, re, sys, pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "questions" / "questions.json"
 
-CATS = {"أفعال", "حروف جر", "ضمائر وإشارة", "صفات", "أدوات", "مفردات", "قرابة", "جمل اسمية", "إعراب"}
+CATS = {"أفعال", "حروف جر", "ضمائر وإشارة", "صفات", "أدوات", "مفردات",
+        "قرابة", "جمل اسمية", "إعراب", "عكس ومرادف", "إملاء", "فهم مقروء",
+        "أرقام وأيام", "أمثال"}
 LEVELS = {"مبتدئ", "متوسط", "متقدم"}
 TASH = re.compile(r'[\u064B-\u0652\u0670]')
 strip = lambda s: TASH.sub('', s)
@@ -28,12 +30,18 @@ def check(q):
     text = q["q"]
     answers = q["answers"]
 
-    # 1) الفراغ
+    # 1) الفراغ — يُسمح بنجمة واحدة أو بلا نجمة (أسئلة العكس/الفهم/الإملاء)
     n = text.count('*')
-    if n != 1:
-        errs.append(f"عدد علامات الفراغ {n} بدل 1")
-    elif re.search(r'\*[^\s]', text) and not text.endswith('*'):
-        errs.append("لا توجد مسافة بعد النجمة")
+    if n > 1:
+        errs.append(f"أكثر من نجمة واحدة ({n})")
+    elif n == 1:
+        i = text.index('*')
+        left = text[i - 1] if i > 0 else ' '
+        right = text[i + 1] if i + 1 < len(text) else ' '
+        # فراغ داخل كلمة (إملاء): النجمة ملتصقة بحرف من أي جهة
+        letter_blank = not (left in ' ' and right in ' ')
+        if not letter_blank and (left not in ' ' or (i + 1 < len(text) and right not in ' ')):
+            errs.append("مسافة غير صحيحة حول الفراغ")
 
     # 2) مسافات
     for label, s in [("السؤال", text)] + [(f"خيار{i+1}", a) for i, a in enumerate(answers)]:

@@ -33,7 +33,7 @@ public class DataBaseHelper extends SQLiteOpenHelper {
 
     private static final String DB_NAME = "bayanat.db";
     /** إصدار المخطط المتوقّع — يجب أن يطابق DB_VERSION في tools/build_db.py */
-    private static final int DB_VERSION = 3;
+    private static final int DB_VERSION = 4;
 
     private final String DB_PATH;
     private final Context myContext;

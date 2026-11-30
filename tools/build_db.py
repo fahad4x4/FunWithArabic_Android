@@ -11,7 +11,7 @@ SRC = ROOT / "questions" / "questions.json"
 OUT = ROOT / "FunWithArabic_app" / "src" / "main" / "assets" / "bayanat.db"
 
 # إصدار المخطط — يرفعه التطبيق عند الترقية (PRAGMA user_version)
-DB_VERSION = 3
+DB_VERSION = 4
 
 SCHEMA = """
 CREATE TABLE android_metadata (locale TEXT DEFAULT 'ar_SA');

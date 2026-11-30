@@ -174,6 +174,11 @@ public class CategoriesActivity extends Activity {
             case "قرابة": return "👨‍👩‍👧";
             case "جمل اسمية": return "📝";
             case "إعراب": return "✏️";
+            case "عكس ومرادف": return "🔁";
+            case "إملاء": return "🔤";
+            case "فهم مقروء": return "📖";
+            case "أرقام وأيام": return "🔢";
+            case "أمثال": return "💡";
             default: return "⭐";
         }
     }
