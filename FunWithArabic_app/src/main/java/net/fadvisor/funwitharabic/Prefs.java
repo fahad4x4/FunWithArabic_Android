@@ -13,6 +13,8 @@ public final class Prefs {
     public static final String KEY_TASHKEEL = "tashkeel";
     public static final String KEY_LONG_ROUND = "long_round";
     public static final String KEY_PLAYER_ID = "player_id";
+    public static final String KEY_PLAYER_NAME = "player_name";
+    public static final String KEY_PLAYER_EMOJI = "player_emoji";
 
     private Prefs() {
     }
@@ -48,6 +50,22 @@ public final class Prefs {
 
     public static void setPlayerId(Context c, long id) {
         get(c).edit().putLong(KEY_PLAYER_ID, id).apply();
+    }
+
+    public static String getPlayerName(Context c) {
+        return get(c).getString(KEY_PLAYER_NAME, "");
+    }
+
+    public static void setPlayerName(Context c, String name) {
+        get(c).edit().putString(KEY_PLAYER_NAME, name).apply();
+    }
+
+    public static String getPlayerEmoji(Context c) {
+        return get(c).getString(KEY_PLAYER_EMOJI, "🐣");
+    }
+
+    public static void setPlayerEmoji(Context c, String emoji) {
+        get(c).edit().putString(KEY_PLAYER_EMOJI, emoji).apply();
     }
 
     public static int questionsPerRound(Context c) {

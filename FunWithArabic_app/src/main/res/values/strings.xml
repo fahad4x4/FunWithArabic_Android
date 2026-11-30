@@ -67,4 +67,11 @@
     <string name="delete_confirm">هل تريد حذف نتيجة «%1$s»؟</string>
     <string name="delete">حذف</string>
     <string name="cd_mascot_ain">«عين» يرافقك في اللعبة</string>
+    <string name="who_is_playing">من يلعب؟</string>
+    <string name="new_player">لاعب جديد</string>
+    <string name="play_as_guest">العب كضيف</string>
+    <string name="guest_name">ضيف</string>
+    <string name="player_name_title">اسم اللاعب</string>
+    <string name="choose_emoji">اختر رمزاً</string>
+    <string name="add">إضافة</string>
 </resources>

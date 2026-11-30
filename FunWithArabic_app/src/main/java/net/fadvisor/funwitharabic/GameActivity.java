@@ -19,7 +19,6 @@ import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
-import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -65,6 +64,8 @@ public class GameActivity extends Activity {
     private int poolIndex;
     private String filterCat;
     private String filterLevel;
+    private long playerId = -1;
+    private String playerName = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -104,6 +105,12 @@ public class GameActivity extends Activity {
 
         myDB = new DataBaseHelper(this);
         myDB.openDataBase();
+
+        playerId = Prefs.getPlayerId(this);
+        playerName = Prefs.getPlayerName(this);
+        if (playerName == null || playerName.trim().isEmpty()) {
+            playerName = getString(R.string.default_player);
+        }
 
         filterCat = getIntent().getStringExtra("cat");
         filterLevel = getIntent().getStringExtra("level");
@@ -308,30 +315,15 @@ public class GameActivity extends Activity {
         message.setGravity(android.view.Gravity.CENTER);
         content.addView(message);
 
+        // تُحفظ النتيجة تلقائياً للاعب المختار — لا كتابة في نهاية الجولة
+        myDB.addResult(playerName, correctCount, wrongCount, stars, playerId);
+
         new AlertDialog.Builder(this)
                 .setTitle(R.string.round_finished)
                 .setView(content)
                 .setPositiveButton(R.string.play_again, (d, w) -> startNewGame())
-                .setNeutralButton(R.string.save_score, (d, w) -> saveResult(stars))
                 .setNegativeButton(R.string.go_home, (d, w) -> finish())
                 .setCancelable(false)
-                .show();
-    }
-
-    private void saveResult(final int stars) {
-        final EditText name = new EditText(this);
-        name.setHint(R.string.player_name_hint);
-        name.setTypeface(Fonts.regular(this));
-
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.save_score)
-                .setView(name)
-                .setCancelable(false)
-                .setNegativeButton(R.string.about_close, null)
-                .setPositiveButton(R.string.save, (d, w) -> {
-                    myDB.addResult(name.getText().toString(), correctCount, wrongCount, stars);
-                    finish();
-                })
                 .show();
     }
 

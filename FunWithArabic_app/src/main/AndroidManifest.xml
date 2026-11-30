@@ -36,6 +36,11 @@
             android:exported="false" >
         </activity>
         <activity
+            android:name=".PlayerActivity"
+            android:exported="false"
+            android:label="@string/who_is_playing" >
+        </activity>
+        <activity
             android:name=".CategoriesActivity"
             android:exported="false"
             android:label="@string/choose_topic" >
