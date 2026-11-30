@@ -23,13 +23,12 @@ import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
-import java.util.Set;
 
 /**
  * شاشة اللعب — جولة من أسئلة بلا تكرار، تقدّم بالنجوم، وتغذية راجعة لطيفة.
@@ -48,21 +47,24 @@ public class GameActivity extends Activity {
     private final List<Integer> rndList = new ArrayList<>();
     private Random rndValue;
     private DataBaseHelper myDB;
-    private int DB_TOTAL;
 
     private SoundPool mySoundPool;
     private int sound_correct, sound_wrong, sound_select, sound_celebrate;
     private boolean loaded_correct, loaded_wrong, loaded_select, loaded_celebrate;
     private boolean soundOn;
 
-    private int totalQuestions;           // 5 أو 10 حسب الإعدادات
+    private int totalQuestions;           // 5 أو 10 حسب الإعدادات، وبحدّ عدد أسئلة الفئة
     private int answeredCount;
     private int correctCount;
     private int wrongCount;
     private boolean answered;             // هل أُجيب على السؤال الحالي؟
     private boolean tashkeelOn;
 
-    private final Set<Integer> usedIds = new HashSet<>();
+    /** معرّفات الأسئلة المرشّحة (فئة/مستوى) بترتيب عشوائي — بلا تكرار داخل الجولة */
+    private final List<Integer> pool = new ArrayList<>();
+    private int poolIndex;
+    private String filterCat;
+    private String filterLevel;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -102,7 +104,17 @@ public class GameActivity extends Activity {
 
         myDB = new DataBaseHelper(this);
         myDB.openDataBase();
-        DB_TOTAL = myDB.getTotalRecords();
+
+        filterCat = getIntent().getStringExtra("cat");
+        filterLevel = getIntent().getStringExtra("level");
+        pool.addAll(myDB.getQuestionIds(filterCat, filterLevel));
+        Collections.shuffle(pool);
+
+        if (pool.isEmpty()) {
+            Toast.makeText(this, R.string.no_questions, Toast.LENGTH_LONG).show();
+            finish();
+            return;
+        }
 
         buildStarsRow();
         startNewGame();
@@ -120,7 +132,7 @@ public class GameActivity extends Activity {
                     .setMaxStreams(MAX_STREAMS).build();
         }
 
-        mySoundPool.setOnLoadCompleteListener((pool, sampleId, status) -> {
+        mySoundPool.setOnLoadCompleteListener((soundPool, sampleId, status) -> {
             if (sampleId == sound_correct) loaded_correct = true;
             else if (sampleId == sound_wrong) loaded_wrong = true;
             else if (sampleId == sound_select) loaded_select = true;
@@ -162,7 +174,10 @@ public class GameActivity extends Activity {
     }
 
     private void startNewGame() {
-        usedIds.clear();
+        Collections.shuffle(pool);
+        poolIndex = 0;
+        totalQuestions = Math.max(1, Math.min(Prefs.questionsPerRound(this), pool.size()));
+        buildStarsRow();
         answeredCount = 0;
         correctCount = 0;
         wrongCount = 0;
@@ -181,7 +196,7 @@ public class GameActivity extends Activity {
             btnA[i].setText("");
         }
 
-        Cursor mCursor = myDB.getData(String.valueOf(pickUnusedId()));
+        Cursor mCursor = myDB.getData(String.valueOf(nextId()));
         if (mCursor.moveToFirst()) {
             String question = mCursor.getString(1);
             txtQ.setText(tashkeelOn ? qParser(question) : qtParser(qParser(question)));
@@ -320,18 +335,13 @@ public class GameActivity extends Activity {
                 .show();
     }
 
-    private int pickUnusedId() {
-        if (DB_TOTAL <= 0) return 1;
-        if (usedIds.size() >= DB_TOTAL) usedIds.clear();
-
-        int id;
-        int guard = 0;
-        do {
-            id = rndValue.nextInt(DB_TOTAL) + 1;
-        } while (usedIds.contains(id) && ++guard < DB_TOTAL * 5);
-
-        usedIds.add(id);
-        return id;
+    /** التالي في المجموعة، ويُعاد الخلط عند نفادها */
+    private int nextId() {
+        if (poolIndex >= pool.size()) {
+            Collections.shuffle(pool);
+            poolIndex = 0;
+        }
+        return pool.get(poolIndex++);
     }
 
     private String qParser(String strQ) {

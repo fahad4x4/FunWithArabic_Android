@@ -36,6 +36,11 @@
             android:exported="false" >
         </activity>
         <activity
+            android:name=".CategoriesActivity"
+            android:exported="false"
+            android:label="@string/choose_topic" >
+        </activity>
+        <activity
             android:name=".Settings"
             android:exported="false"
             android:label="@string/settings_title" >

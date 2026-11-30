@@ -181,6 +181,53 @@ public class DataBaseHelper extends SQLiteOpenHelper {
         return count;
     }
 
+    /**
+     * معرّفات الأسئلة المطابقة للفئة/المستوى.
+     *
+     * @param cat   الفئة، أو null لكل الفئات
+     * @param level المستوى، أو null لكل المستويات
+     */
+    public List<Integer> getQuestionIds(String cat, String level) {
+        StringBuilder sql = new StringBuilder("SELECT _id FROM qa WHERE 1=1");
+        List<String> args = new ArrayList<>();
+        if (cat != null && !cat.isEmpty()) {
+            sql.append(" AND cat = ?");
+            args.add(cat);
+        }
+        if (level != null && !level.isEmpty()) {
+            sql.append(" AND level = ?");
+            args.add(level);
+        }
+        sql.append(" ORDER BY _id");
+
+        List<Integer> ids = new ArrayList<>();
+        Cursor c = myDataBase.rawQuery(sql.toString(), args.toArray(new String[0]));
+        while (c.moveToNext()) {
+            ids.add(c.getInt(0));
+        }
+        c.close();
+        return ids;
+    }
+
+    /** الفئات الموجودة فعلاً مع عدد أسئلتها (الأكثر أولاً). */
+    public List<String[]> getCategoriesWithCounts(String level) {
+        StringBuilder sql = new StringBuilder("SELECT cat, COUNT(*) FROM qa");
+        List<String> args = new ArrayList<>();
+        if (level != null && !level.isEmpty()) {
+            sql.append(" WHERE level = ?");
+            args.add(level);
+        }
+        sql.append(" GROUP BY cat ORDER BY COUNT(*) DESC, cat");
+
+        List<String[]> list = new ArrayList<>();
+        Cursor c = myDataBase.rawQuery(sql.toString(), args.toArray(new String[0]));
+        while (c.moveToNext()) {
+            list.add(new String[]{c.getString(0), String.valueOf(c.getInt(1))});
+        }
+        c.close();
+        return list;
+    }
+
     private static String today() {
         return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
     }

@@ -52,4 +52,12 @@
     <string name="round_result">أجبت عن %1$d من %2$d بشكل صحيح</string>
     <string name="player_name_hint">اكتب اسمك</string>
     <string name="save">حفظ</string>
+    <string name="no_questions">لا توجد أسئلة في هذا الاختيار بعد</string>
+    <string name="choose_topic">اختر الموضوع</string>
+    <string name="choose_level">المستوى</string>
+    <string name="level_all">الكل</string>
+    <string name="level_beginner">مبتدئ</string>
+    <string name="level_mid">متوسط</string>
+    <string name="level_advanced">متقدم</string>
+    <string name="category_count">%1$s سؤالاً</string>
 </resources>

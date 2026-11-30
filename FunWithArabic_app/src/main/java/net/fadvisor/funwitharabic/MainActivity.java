@@ -38,7 +38,7 @@ public class MainActivity extends Activity {
         about.setTypeface(Fonts.bold(this));
 
         play.setOnClickListener(v -> {
-            startActivity(new Intent(this, GameActivity.class));
+            startActivity(new Intent(this, CategoriesActivity.class));
             overridePendingTransition(R.animator.activity_anime1, R.animator.activity_anime2);
         });
         results.setOnClickListener(v -> startActivity(new Intent(this, Results.class)));
