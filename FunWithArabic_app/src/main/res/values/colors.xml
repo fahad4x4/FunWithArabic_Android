@@ -35,5 +35,5 @@
     <color name="black">#FF000000</color>
     <color name="blue">#FF0000FF</color>
     <!-- خلفية الأيقونة التكيّفية: نفس أزرق الأيقونة -->
-    <color name="ic_launcher_background">#FF56C6F6</color>
+    <color name="ic_launcher_background">#FF59C7F8</color>
 </resources>
