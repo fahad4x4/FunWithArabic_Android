@@ -16,4 +16,5 @@
     <color name="orange">#FF9D2F</color>
     <color name="red">#FF432F</color>
 
+    <color name="question_text">#FF1A1A1A</color>
 </resources>

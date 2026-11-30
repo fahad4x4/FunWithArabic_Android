@@ -4,7 +4,7 @@
     <string name="app_name">
         تمتع مع العربية
     </string>
-    <string name="title_activity_game">Dummy name</string>
+    <string name="title_activity_game">اللعب</string>
     <string name="btnBack"><![CDATA[<-]]></string>
     <string name="start">إبدا</string>
     <string name="exit">اخرج</string>
@@ -18,4 +18,10 @@
     <string name="dummy">نَصٌّ مُشْكَّلٍ</string>
     <string name="zero">0</string>
 
+
+    <string name="about_title">عن البرنامج</string>
+    <string name="about_message">تمتع مع العربية\nالإصدار %1$s\n\nلعبة مسابقات لتعليم الأطفال اللغة العربية.\n\nالعمل الأصلي: Fahad Alduraibi (fadvisor.net)\nمرخّص تحت GPL-3.0</string>
+    <string name="about_license">الترخيص</string>
+    <string name="about_close">إغلاق</string>
+    <string name="about_license_url" translatable="false">https://github.com/fduraibi/FunWithArabic_Android/blob/master/LICENSE</string>
 </resources>

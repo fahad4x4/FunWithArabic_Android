@@ -174,23 +174,36 @@ public class DataBaseHelper extends SQLiteOpenHelper {
         return list;
     }
 
-    // SHOULD GET RESULT BY ID NOT NAME, since same played can have multiple results
-    public int[] getDataByName(String name){
-        Cursor cursor = myDataBase.rawQuery("SELECT CA,WA,finalR FROM results WHERE name=?", new String[]{name});
+    /** معرّفات النتائج بنفس ترتيب getPlayerNames() لتُستخدم في القائمة */
+    public ArrayList<Long> getResultIds() {
+        Cursor cursor = myDataBase.rawQuery("SELECT id FROM results ORDER BY finalR DESC", null);
+        ArrayList<Long> list = new ArrayList<>();
+        int index = cursor.getColumnIndex("id");
 
-        int CAindex = cursor.getColumnIndex("CA");
-        int WAindex = cursor.getColumnIndex("WA");
-        int FRindex = cursor.getColumnIndex("finalR");
-
-        // results array will contains the following data :
-        // (0-> correct answers | 1-> wrong answers | 2 -> final result)
-        int results[] = new int[3];
         cursor.moveToFirst();
-        while (!cursor.isAfterLast()){
-            results[0] = cursor.getInt(CAindex);
-            results[1] = cursor.getInt(WAindex);
-            results[2] = cursor.getInt(FRindex);
+        while (!cursor.isAfterLast()) {
+            list.add(cursor.getLong(index));
             cursor.moveToNext();
+        }
+        cursor.close();
+        return list;
+    }
+
+    /**
+     * نتيجة واحدة بمعرّفها — يمنع تصادم الأسماء المتكررة.
+     *
+     * @return (0 → صحيحة | 1 → خاطئة | 2 → النتيجة النهائية)
+     */
+    public int[] getResultById(long id) {
+        Cursor cursor = myDataBase.rawQuery(
+                "SELECT CA,WA,finalR FROM results WHERE id=?",
+                new String[]{String.valueOf(id)});
+
+        int results[] = new int[3];
+        if (cursor.moveToFirst()) {
+            results[0] = cursor.getInt(cursor.getColumnIndex("CA"));
+            results[1] = cursor.getInt(cursor.getColumnIndex("WA"));
+            results[2] = cursor.getInt(cursor.getColumnIndex("finalR"));
         }
         cursor.close();
         return results;

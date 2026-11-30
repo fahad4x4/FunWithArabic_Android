@@ -35,7 +35,6 @@ public class GameActivity extends Activity {
 
     private static final int MAX_STREAMS = 1;
     private TextView txtQ;
-    private TextView txtQT;
     private ShapedButton btnA[] = new ShapedButton[4];
     private ImageButton btnResult;
     private int correctA;
@@ -61,6 +60,9 @@ public class GameActivity extends Activity {
     private int score_num;
 
     private ProgressBar progress; // The progress of the player (Max = NumberOfQ)
+
+    /** معرّفات الأسئلة المعروضة في الجولة الحالية — يمنع تكرار السؤال */
+    private final java.util.Set<Integer> usedIds = new java.util.HashSet<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -97,7 +99,6 @@ public class GameActivity extends Activity {
         sound_select = mySoundPool.load(this, R.raw.sound_select, 1);
 
         txtQ = (TextView) findViewById(R.id.txtQ);
-        txtQT = (TextView) findViewById(R.id.txtQT);
 
         C_Answers = (TextView)findViewById(R.id.correct_ans_count);
         W_Answers = (TextView)findViewById(R.id.wrong_ans_count);
@@ -112,7 +113,6 @@ public class GameActivity extends Activity {
         // Set the font of these elements to Noto Naskh
         Typeface type = Typeface.createFromAsset(getAssets(),"fonts/NotoNaskhArabicUI-Regular.ttf");
         txtQ.setTypeface(type);
-        txtQT.setTypeface(type);
         for (int i = 0; i < 4; i++) {
             btnA[i].setTypeface(type);
         }
@@ -142,6 +142,7 @@ public class GameActivity extends Activity {
 
         // Reset all items to their initial values
         progress.setProgress(0);
+        usedIds.clear();
         C_Answers.setText("0");
         W_Answers.setText("0");
         score.setText("0");
@@ -213,6 +214,11 @@ public class GameActivity extends Activity {
         btnA[2].setColor(Color.LTGRAY);
         btnA[3].setColor(Color.LTGRAY);
 
+        // تعطيل الأزرار فور أول اختيار حتى لا يُحتسب النقر المتكرر
+        for (int i = 0; i < 4; i++) {
+            btnA[i].setEnabled(false);
+        }
+
         if (Answer == correctA) {
             btnA[Answer].setColor(Color.GREEN);
 
@@ -229,7 +235,8 @@ public class GameActivity extends Activity {
             btnA[correctA].setColor(Color.GREEN);
 
             W_Answers.setText(String.valueOf(W_Answers_num + 1));
-            score.setText(String.valueOf(score_num - 1));
+            // لا نعرض نتيجة سالبة للطفل
+            score.setText(String.valueOf(Math.max(0, score_num - 1)));
 
             btnResult.setImageResource(R.drawable.wrong_answer);
 
@@ -256,6 +263,10 @@ public class GameActivity extends Activity {
         //TODO: maybe load next Q? after some wait?
     }
     private void fetchNewQ() {
+        // إعادة تفعيل الأزرار للسؤال الجديد
+        for (int i = 0; i < 4; i++) {
+            btnA[i].setEnabled(true);
+        }
         // Set default colors (matching the colors we set in the XML file)
         btnA[0].setColor(Color.parseColor("#ff6666"));
         btnA[1].setColor(Color.parseColor("#9cd4ff"));
@@ -264,12 +275,11 @@ public class GameActivity extends Activity {
 
         btnResult.setVisibility(View.INVISIBLE);
 
-        Cursor mCursor = myDB.getData(String.valueOf(rndValue.nextInt(DB_TOTAL) + 1));
+        Cursor mCursor = myDB.getData(String.valueOf(pickUnusedId()));
         if (mCursor.getCount() > 0) {
             mCursor.moveToFirst();
-            String tmpQ = qParser(mCursor.getString(1));
-            txtQ.setText(tmpQ);
-            txtQT.setText(qtParser(tmpQ));
+            // التشكيل يظهر للطفل — كان يُخفى سابقاً بطبقة شفافة فوق السؤال
+            txtQ.setText(qParser(mCursor.getString(1)));
             Collections.shuffle(rndList);
 
             correctA = (rndList.get(0)); // This one has the correct answer
@@ -281,6 +291,24 @@ public class GameActivity extends Activity {
         mCursor.close();
 
         progress.setProgress(progress.getProgress() + 1);
+    }
+
+    /**
+     * يختار معرّف سؤال لم يُعرض في الجولة الحالية.
+     * لو استُهلكت كل الأسئلة تُصفَّر القائمة ونبدأ من جديد.
+     */
+    private int pickUnusedId() {
+        if (DB_TOTAL <= 0) return 1;
+        if (usedIds.size() >= DB_TOTAL) usedIds.clear();
+
+        int id;
+        int guard = 0;
+        do {
+            id = rndValue.nextInt(DB_TOTAL) + 1;
+        } while (usedIds.contains(id) && ++guard < DB_TOTAL * 5);
+
+        usedIds.add(id);
+        return id;
     }
 
     private String qParser(String strQ) {

@@ -98,26 +98,10 @@
         android:gravity="center"
         android:padding="10dp"
         android:text="@string/dummy"
-        android:textColor="#ffFF0000"
+        android:textColor="@color/question_text"
         android:textIsSelectable="false"
         android:textSize="40sp" />
 
-    <TextView
-        android:id="@+id/txtQT"
-        android:layout_width="fill_parent"
-        android:layout_height="wrap_content"
-        android:layout_alignParentLeft="true"
-        android:layout_alignParentStart="true"
-        android:layout_alignTop="@+id/txtQ"
-        android:layout_below="@+id/txtQInfo"
-        android:layout_gravity="center_horizontal"
-        android:background="@drawable/qt_background"
-        android:gravity="center"
-        android:padding="10dp"
-        android:text="@string/dummy"
-        android:textColor="#ff000000"
-        android:textIsSelectable="false"
-        android:textSize="40sp" />
 
     <androidx.percentlayout.widget.PercentFrameLayout xmlns:app="http://schemas.android.com/apk/res-auto"
         android:id="@+id/btnFrame"

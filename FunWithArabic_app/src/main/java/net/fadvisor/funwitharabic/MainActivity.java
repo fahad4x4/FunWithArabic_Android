@@ -8,7 +8,10 @@
 package net.fadvisor.funwitharabic;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Intent;
+import android.content.pm.ApplicationInfo;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 
@@ -20,8 +23,40 @@ public class MainActivity extends Activity {
         setContentView(R.layout.activity_main);
 
         // TODO: maybe check the DB and copy/update at this stage, could be a thread!
-        // TODO: create a "splash screen" if loading takes too long
 
+        // زر تجريبي (Play Games لم يُنفَّذ) — يظهر في نسخة التطوير فقط
+        View debugBtn = findViewById(R.id.btnPlayGames);
+        if (debugBtn != null && !isDebuggable()) {
+            debugBtn.setVisibility(View.GONE);
+        }
+    }
+
+    private boolean isDebuggable() {
+        return (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
+    }
+
+    /** «عن البرنامج»: الاسم والإصدار وشكر المؤلف الأصلي ورابط الترخيص. */
+    private void showAbout() {
+        String version = "";
+        try {
+            version = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (Exception ignored) {
+            // اسم الحزمة ثابت، لكن نتجاهل الخطأ بدل إسقاط الشاشة
+        }
+
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.about_title)
+                .setMessage(getString(R.string.about_message, version))
+                .setPositiveButton(R.string.about_license, (dialog, which) -> {
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW,
+                                Uri.parse(getString(R.string.about_license_url))));
+                    } catch (Exception ignored) {
+                        // لا يوجد متصفح — نتجاهل بهدوء
+                    }
+                })
+                .setNegativeButton(R.string.about_close, null)
+                .show();
     }
 
     public void buttonsOnClick(View v) {
@@ -34,17 +69,7 @@ public class MainActivity extends Activity {
                 overridePendingTransition(R.animator.activity_anime1, R.animator.activity_anime2);
                 break;
             case R.id.btnAboutUs:
-                //TODO: Show about us
-
-                // START: This code is just for testing
-                ShapedButton btnStart = (ShapedButton) findViewById(R.id.btnStart);
-                if (btnStart.isEnabled()) {
-                    btnStart.setEnabled(false);
-                } else {
-                    btnStart.setEnabled(true);
-                }
-                // END: of testing code
-
+                showAbout();
                 break;
             case R.id.resultsbtn:
                 startActivity(new Intent(this,Results.class));

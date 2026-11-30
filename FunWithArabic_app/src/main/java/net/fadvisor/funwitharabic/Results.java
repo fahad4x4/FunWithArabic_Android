@@ -15,6 +15,7 @@ public class Results extends Activity {
 
     private DataBaseHelper myDB;
     private ArrayList<String> items;
+    private ArrayList<Long> ids;
     private int results[];
 
     @Override
@@ -28,6 +29,7 @@ public class Results extends Activity {
 
 
         items = myDB.getPlayerNames();
+        ids = myDB.getResultIds();
         if(items.isEmpty()){
             listView.setVisibility(View.INVISIBLE);
             Toast.makeText(this, "لا توجد نتائج مسجلة", Toast.LENGTH_LONG).show();
@@ -39,8 +41,9 @@ public class Results extends Activity {
             @Override
             public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
                 String playerName = items.get(position);
-                results = myDB.getDataByName(playerName);
-                showSelectedResult(playerName,results[0],results[1],results[2]);
+                // بالمعرّف لا بالاسم — قد يلعب شخصان بنفس الاسم
+                results = myDB.getResultById(ids.get(position));
+                showSelectedResult(playerName, results[0], results[1], results[2]);
             }
         });
     }
