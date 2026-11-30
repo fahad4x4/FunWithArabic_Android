@@ -11,8 +11,8 @@
         android:id="@+id/mascotSmall"
         android:layout_width="64dp"
         android:layout_height="64dp"
-        android:contentDescription="@string/cd_mascot_lion"
-        android:src="@drawable/mascot_lion"
+        android:contentDescription="@string/cd_mascot_ain"
+        android:src="@drawable/mascot_ain"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 

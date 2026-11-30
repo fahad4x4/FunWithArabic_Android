@@ -11,7 +11,7 @@ SRC = ROOT / "questions" / "questions.json"
 OUT = ROOT / "FunWithArabic_app" / "src" / "main" / "assets" / "bayanat.db"
 
 # إصدار المخطط — يرفعه التطبيق عند الترقية (PRAGMA user_version)
-DB_VERSION = 2
+DB_VERSION = 3
 
 SCHEMA = """
 CREATE TABLE android_metadata (locale TEXT DEFAULT 'ar_SA');
@@ -36,7 +36,16 @@ CREATE TABLE results (
     CA        INTEGER,
     WA        INTEGER,
     finalR    INTEGER,
-    played_at TEXT                -- تاريخ الجولة (جديد في v2)
+    played_at TEXT,               -- تاريخ الجولة (v2)
+    player_id INTEGER REFERENCES players(id)   -- (v3)
+);
+
+-- اللاعبون (v3): اسم + رمز تعبيري يميّز الطفل بصرياً
+CREATE TABLE players (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    name       TEXT NOT NULL,
+    emoji      TEXT NOT NULL DEFAULT '🐣',
+    created_at TEXT
 );
 """
 

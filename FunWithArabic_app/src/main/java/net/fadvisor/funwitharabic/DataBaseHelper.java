@@ -33,7 +33,7 @@ public class DataBaseHelper extends SQLiteOpenHelper {
 
     private static final String DB_NAME = "bayanat.db";
     /** إصدار المخطط المتوقّع — يجب أن يطابق DB_VERSION في tools/build_db.py */
-    private static final int DB_VERSION = 2;
+    private static final int DB_VERSION = 3;
 
     private final String DB_PATH;
     private final Context myContext;
@@ -125,10 +125,16 @@ public class DataBaseHelper extends SQLiteOpenHelper {
                 fresh.beginTransaction();
                 for (String[] r : saved) {
                     fresh.execSQL(
-                            "INSERT OR REPLACE INTO results(id, name, CA, WA, finalR, played_at) "
-                                    + "VALUES (?,?,?,?,?,?)",
+                            "INSERT OR REPLACE INTO results(id, name, CA, WA, finalR, played_at, player_id) "
+                                    + "VALUES (?,?,?,?,?,?,NULL)",
                             new Object[]{r[0], r[1], r[2], r[3], r[4], today()});
                 }
+                // من كان له اسم في النتائج القديمة يصبح لاعباً محفوظاً
+                fresh.execSQL("INSERT INTO players(name, emoji, created_at) "
+                        + "SELECT DISTINCT r.name, '🐣', ? FROM results r "
+                        + "WHERE r.name IS NOT NULL AND TRIM(r.name) <> '' "
+                        + "AND r.name NOT IN (SELECT name FROM players)",
+                        new Object[]{today()});
                 fresh.setTransactionSuccessful();
             } finally {
                 if (fresh != null) {
@@ -255,13 +261,48 @@ public class DataBaseHelper extends SQLiteOpenHelper {
         return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
     }
 
+    /** اللاعبون المحفوظون: {id, name, emoji} */
+    public List<String[]> getPlayers() {
+        List<String[]> list = new ArrayList<>();
+        Cursor c = myDataBase.rawQuery("SELECT id, name, emoji FROM players ORDER BY id", null);
+        while (c.moveToNext()) {
+            list.add(new String[]{String.valueOf(c.getLong(0)), c.getString(1), c.getString(2)});
+        }
+        c.close();
+        return list;
+    }
+
+    public String[] getPlayer(long id) {
+        Cursor c = myDataBase.rawQuery("SELECT id, name, emoji FROM players WHERE id=?",
+                new String[]{String.valueOf(id)});
+        String[] player = null;
+        if (c.moveToFirst()) {
+            player = new String[]{String.valueOf(c.getLong(0)), c.getString(1), c.getString(2)};
+        }
+        c.close();
+        return player;
+    }
+
+    public long addPlayer(String name, String emoji) {
+        ContentValues v = new ContentValues();
+        v.put("name", name);
+        v.put("emoji", emoji);
+        v.put("created_at", today());
+        return myDataBase.insert("players", null, v);
+    }
+
     public void addResult(String name, int CA, int WA, int finalR) {
+        addResult(name, CA, WA, finalR, -1);
+    }
+
+    public void addResult(String name, int CA, int WA, int finalR, long playerId) {
         ContentValues container = new ContentValues();
         container.put("name", name);
         container.put("CA", CA);
         container.put("WA", WA);
         container.put("finalR", finalR);
         container.put("played_at", today());
+        if (playerId > 0) container.put("player_id", playerId);
         myDataBase.insert("results", null, container);
     }
 

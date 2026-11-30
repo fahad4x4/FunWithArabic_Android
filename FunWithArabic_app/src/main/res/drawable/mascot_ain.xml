@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- شخصية «عين» — حرف العين نفسه بوجه لطيف، بنفس ألوان أيقونة التطبيق -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp" android:height="132dp"
+    android:viewportWidth="200" android:viewportHeight="220">
+
+    <!-- القـدمان -->
+    <path android:fillColor="#FFC81E24" android:pathData="M66,186 a16,12 0 1,0 32,0 a16,12 0 1,0 -32,0 Z"/>
+    <path android:fillColor="#FFC81E24" android:pathData="M100,184 a16,12 0 1,0 32,0 a16,12 0 1,0 -32,0 Z"/>
+
+    <!-- بطن الحرف: قوس كبير بفتحة أعلى اليمين -->
+    <path android:strokeColor="#FFE01E26" android:strokeWidth="40" android:strokeLineCap="round"
+        android:fillColor="#00000000" android:pathData="M120,70 A46,46 0 1 0 122,150"/>
+    <!-- رأس الحرف: انحناءة للداخل -->
+    <path android:strokeColor="#FFE01E26" android:strokeWidth="34" android:strokeLineCap="round"
+        android:fillColor="#00000000" android:pathData="M120,70 q16,10 8,28"/>
+    <!-- الذيل -->
+    <path android:strokeColor="#FFE01E26" android:strokeWidth="38" android:strokeLineCap="round"
+        android:fillColor="#00000000" android:pathData="M122,150 L178,146"/>
+
+    <!-- الوجه -->
+    <path android:fillColor="#FFFFFFFF" android:pathData="M62,112 a32,32 0 1,0 64,0 a32,32 0 1,0 -64,0 Z"/>
+    <path android:fillColor="#FFE01E26" android:pathData="M75.4,106 a7.6,7.6 0 1,0 15.2,0 a7.6,7.6 0 1,0 -15.2,0 Z"/>
+    <path android:fillColor="#FFE01E26" android:pathData="M99.4,106 a7.6,7.6 0 1,0 15.2,0 a7.6,7.6 0 1,0 -15.2,0 Z"/>
+    <path android:fillColor="#FFFFFFFF" android:pathData="M77.9,103.5 a2.6,2.6 0 1,0 5.2,0 a2.6,2.6 0 1,0 -5.2,0 Z"/>
+    <path android:fillColor="#FFFFFFFF" android:pathData="M101.9,103.5 a2.6,2.6 0 1,0 5.2,0 a2.6,2.6 0 1,0 -5.2,0 Z"/>
+    <path android:strokeColor="#FFE01E26" android:strokeWidth="3.6" android:strokeLineCap="round"
+        android:fillColor="#00000000" android:pathData="M85,121 q10,10 20,0"/>
+    <path android:fillColor="#FFFFB3B3" android:pathData="M65,117 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0 Z"/>
+    <path android:fillColor="#FFFFB3B3" android:pathData="M113,117 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0 Z"/>
+</vector>

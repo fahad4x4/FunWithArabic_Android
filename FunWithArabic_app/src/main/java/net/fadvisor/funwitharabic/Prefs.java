@@ -12,6 +12,7 @@ public final class Prefs {
     public static final String KEY_SOUND = "sound";
     public static final String KEY_TASHKEEL = "tashkeel";
     public static final String KEY_LONG_ROUND = "long_round";
+    public static final String KEY_PLAYER_ID = "player_id";
 
     private Prefs() {
     }
@@ -39,6 +40,14 @@ public final class Prefs {
 
     public static void setLongRound(Context c, boolean value) {
         get(c).edit().putBoolean(KEY_LONG_ROUND, value).apply();
+    }
+
+    public static long getPlayerId(Context c) {
+        return get(c).getLong(KEY_PLAYER_ID, -1);
+    }
+
+    public static void setPlayerId(Context c, long id) {
+        get(c).edit().putLong(KEY_PLAYER_ID, id).apply();
     }
 
     public static int questionsPerRound(Context c) {
