@@ -1,4 +1,3 @@
-
 /*
  * Copyright (c) 2015. Fahad Alduraibi
  *
@@ -13,155 +12,192 @@ import android.database.Cursor;
 import android.database.SQLException;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
+
 import java.io.File;
-import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
 
+/**
+ * القاعدة تُنسخ من assets إلى filesDir عند أول تشغيل.
+ * إصدارها محفوظ في PRAGMA user_version؛ وعند وصول إصدار أحدث مع التطبيق
+ * تُنقل نتائج اللاعبين ثم تُستبدل القاعدة — فلا يفقد أحد سجله.
+ */
 public class DataBaseHelper extends SQLiteOpenHelper {
 
-    private final String DB_PATH;
     private static final String DB_NAME = "bayanat.db";
-    private static final int DB_VERSION = 1;
-    private SQLiteDatabase myDataBase;
+    /** إصدار المخطط المتوقّع — يجب أن يطابق DB_VERSION في tools/build_db.py */
+    private static final int DB_VERSION = 2;
+
+    private final String DB_PATH;
     private final Context myContext;
+    private SQLiteDatabase myDataBase;
 
     public DataBaseHelper(Context context) {
         super(context, DB_NAME, null, DB_VERSION);
         this.myContext = context;
-
-        //DB_PATH = context.getDatabasePath(DB_NAME).getAbsolutePath();
-        DB_PATH = context.getFilesDir().getAbsolutePath() + '/' + DB_NAME;
+        this.DB_PATH = context.getFilesDir().getAbsolutePath() + '/' + DB_NAME;
     }
 
-    private void createDataBase() {
-        //By calling this method an empty database will be created into the default system path
-        //of the application so we are gonna be able to overwrite that database with our database.
-//        this.getReadableDatabase();
-//        this.getWritableDatabase();
-        copyDataBase();
+    // ── فتح القاعدة ─────────────────────────────────────────────
+    public void openDataBase() throws SQLException {
+        File file = new File(DB_PATH);
+        if (!file.exists()) {
+            copyDataBase();
+        } else {
+            upgradeIfNeeded();
+        }
+        myDataBase = SQLiteDatabase.openDatabase(DB_PATH, null, SQLiteDatabase.OPEN_READWRITE);
     }
 
-    private void copyDataBase(){
-        /*
-         * Close SQLiteOpenHelper so it will commit the created empty database
-         * to internal storage.
-         */
-        //close();
-
-        //Open DB included in the APK file as the input stream
-        InputStream myAPKDB = null;
+    /** إصدار القاعدة المضمّنة في التطبيق (من نسخة مؤقتة). */
+    private int assetVersion() {
+        File tmp = new File(myContext.getCacheDir(), "asset_version.db");
+        SQLiteDatabase db = null;
         try {
-            myAPKDB = myContext.getAssets().open(DB_NAME);
+            copyAssetTo(tmp);
+            db = SQLiteDatabase.openDatabase(tmp.getPath(), null, SQLiteDatabase.OPEN_READONLY);
+            return db.getVersion();
+        } catch (Exception e) {
+            return 0;
+        } finally {
+            if (db != null) db.close();
+            //noinspection ResultOfMethodCallIgnored
+            tmp.delete();
+        }
+    }
+
+    /**
+     * إن كان إصدار assets أحدث من إصدار الجهاز:
+     * نحفظ النتائج في الذاكرة، نستبدل القاعدة، ثم نعيد إدخال النتائج.
+     */
+    private void upgradeIfNeeded() {
+        int newVersion = assetVersion();
+
+        SQLiteDatabase local;
+        try {
+            local = SQLiteDatabase.openDatabase(DB_PATH, null, SQLiteDatabase.OPEN_READONLY);
+        } catch (Exception e) {
+            copyDataBase();     // ملف تالف — نبدأ من نسخة سليمة
+            return;
+        }
+
+        int oldVersion = local.getVersion();
+        if (newVersion <= oldVersion) {
+            local.close();
+            return;
+        }
+
+        List<String[]> saved = new ArrayList<>();
+        Cursor c = null;
+        try {
+            c = local.rawQuery("SELECT id, name, CA, WA, finalR FROM results", null);
+            while (c.moveToNext()) {
+                saved.add(new String[]{
+                        String.valueOf(c.getLong(0)),
+                        c.getString(1),
+                        String.valueOf(c.getInt(2)),
+                        String.valueOf(c.getInt(3)),
+                        String.valueOf(c.getInt(4))
+                });
+            }
+        } catch (Exception ignored) {
+            // جدول نتائج غير موجود أو تالف — لا شيء يُنقل
+        } finally {
+            if (c != null) c.close();
+            local.close();
+        }
+
+        //noinspection ResultOfMethodCallIgnored
+        new File(DB_PATH).delete();
+        copyDataBase();
+
+        if (!saved.isEmpty()) {
+            SQLiteDatabase fresh = null;
+            try {
+                fresh = SQLiteDatabase.openDatabase(DB_PATH, null, SQLiteDatabase.OPEN_READWRITE);
+                fresh.beginTransaction();
+                for (String[] r : saved) {
+                    fresh.execSQL(
+                            "INSERT OR REPLACE INTO results(id, name, CA, WA, finalR, played_at) "
+                                    + "VALUES (?,?,?,?,?,?)",
+                            new Object[]{r[0], r[1], r[2], r[3], r[4], today()});
+                }
+                fresh.setTransactionSuccessful();
+            } finally {
+                if (fresh != null) {
+                    fresh.endTransaction();
+                    fresh.close();
+                }
+            }
+        }
+    }
+
+    // ── النسخ من assets ─────────────────────────────────────────
+    private void copyDataBase() {
+        File tmp = new File(DB_PATH);
+        copyAssetTo(tmp);
+    }
+
+    private void copyAssetTo(File target) {
+        InputStream in = null;
+        OutputStream out = null;
+        try {
+            in = myContext.getAssets().open(DB_NAME);
+            out = new FileOutputStream(target);
+            byte[] buffer = new byte[8192];
+            int length;
+            while ((length = in.read(buffer)) > 0) {
+                out.write(buffer, 0, length);
+            }
+            out.flush();
         } catch (IOException e) {
             e.printStackTrace();
-        }
-
-        //Open the new DB as the output stream
-        OutputStream myNewDB = null;
-        try {
-            myNewDB = new FileOutputStream(DB_PATH);
-        } catch (FileNotFoundException e) {
-            e.printStackTrace();
-        }
-
-        //transfer bytes from the myAPKDB to the local DB myNewDB
-        byte[] buffer = new byte[1024];
-        int length;
-        if (myAPKDB != null && myNewDB != null) {
+        } finally {
             try {
-                while ((length = myAPKDB.read(buffer)) > 0){
-                    myNewDB.write(buffer, 0, length);
-                }
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
-
-            //getWritableDatabase().close();
-
-            // Force write of any data that might be buffered and close the streams
-            try {
-                myNewDB.flush();
-                myNewDB.close();
-                myAPKDB.close();
-            } catch (IOException e) {
-                e.printStackTrace();
+                if (out != null) out.close();
+                if (in != null) in.close();
+            } catch (IOException ignored) {
             }
         }
     }
 
-    public void openDataBase() throws SQLException {
-        File myDBfile = new File(DB_PATH);
-        if (!myDBfile.exists()) {
-            createDataBase();
-        }
-        // THIS else IS FOR DEVELOPMENT ONLY TO RENEW THE DB file EVERY TIME, SHOULD BE REMOVED LATER
-       /*
-        else{
-            myContext.deleteFile(DB_NAME); // delete the existing DB and create a new one
-            createDataBase();
-        }*/
-
-        myDataBase = SQLiteDatabase.openDatabase(myDBfile.getAbsolutePath(), null, SQLiteDatabase.OPEN_READWRITE);
-    }
-
-    @Override
-    public synchronized void close() {
-        if(myDataBase != null)
-            myDataBase.close();
-
-        super.close();
-    }
-
-    @Override
-    public void onCreate(SQLiteDatabase db) {
-        // Do we need to check the DB version to see if it got updated?
-    }
-
-    @Override
-    public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        // TODO: Handle the upgrading of the database
-    }
-
-    // Add your public helper methods to access and get content from the database.
-    // You could return cursors by doing "return myDataBase.query(....)" so it'd be easy
-    // to you to create adapters for your views.
+    // ── استعلامات ───────────────────────────────────────────────
     public Cursor getData(String id) {
         return myDataBase.rawQuery("SELECT * FROM qa WHERE _id = ?", new String[]{id});
     }
 
     public int getTotalRecords() {
-        Cursor mCursor = myDataBase.rawQuery("SELECT COUNT(*) FROM qa", null);
-        mCursor.moveToFirst();
-        int count= mCursor.getInt(0);
-        mCursor.close();
+        Cursor c = myDataBase.rawQuery("SELECT COUNT(*) FROM qa", null);
+        int count = 0;
+        if (c.moveToFirst()) count = c.getInt(0);
+        c.close();
         return count;
     }
 
-    /**
-     * @param name The player name
-     * @param CA The number of correct answers
-     * @param WA The number of wrong answers
-     * @param finalR The final result
-     */
-    public void addResult(String name,int CA,int WA,int finalR){
-        ContentValues container = new ContentValues();
-        container.put("name", name);
-        container.put("CA",CA);
-        container.put("WA",WA);
-        container.put("finalR",finalR);
-
-        myDataBase.insert("results", null, container);
-
-       // myDataBase.execSQL("INSERT INTO results ('name','CA','WA','finalR')" +
-       //         " VALUES ('"+ name +"','" +CA +"','"+WA+"','"+finalR+"');");
+    private static String today() {
+        return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
     }
 
-    public ArrayList getPlayerNames(){
-        Cursor cursor = myDataBase.rawQuery("SELECT name FROM results ORDER BY finalR DESC", null);
+    public void addResult(String name, int CA, int WA, int finalR) {
+        ContentValues container = new ContentValues();
+        container.put("name", name);
+        container.put("CA", CA);
+        container.put("WA", WA);
+        container.put("finalR", finalR);
+        container.put("played_at", today());
+        myDataBase.insert("results", null, container);
+    }
+
+    public ArrayList<String> getPlayerNames() {
+        Cursor cursor = myDataBase.rawQuery(
+                "SELECT name FROM results ORDER BY finalR DESC, id DESC", null);
         ArrayList<String> list = new ArrayList<>();
         int index = cursor.getColumnIndex("name");
 
@@ -174,9 +210,9 @@ public class DataBaseHelper extends SQLiteOpenHelper {
         return list;
     }
 
-    /** معرّفات النتائج بنفس ترتيب getPlayerNames() لتُستخدم في القائمة */
     public ArrayList<Long> getResultIds() {
-        Cursor cursor = myDataBase.rawQuery("SELECT id FROM results ORDER BY finalR DESC", null);
+        Cursor cursor = myDataBase.rawQuery(
+                "SELECT id FROM results ORDER BY finalR DESC, id DESC", null);
         ArrayList<Long> list = new ArrayList<>();
         int index = cursor.getColumnIndex("id");
 
@@ -189,11 +225,7 @@ public class DataBaseHelper extends SQLiteOpenHelper {
         return list;
     }
 
-    /**
-     * نتيجة واحدة بمعرّفها — يمنع تصادم الأسماء المتكررة.
-     *
-     * @return (0 → صحيحة | 1 → خاطئة | 2 → النتيجة النهائية)
-     */
+    /** نتيجة واحدة بمعرّفها — يمنع تصادم الأسماء المتكررة. */
     public int[] getResultById(long id) {
         Cursor cursor = myDataBase.rawQuery(
                 "SELECT CA,WA,finalR FROM results WHERE id=?",
@@ -207,5 +239,20 @@ public class DataBaseHelper extends SQLiteOpenHelper {
         }
         cursor.close();
         return results;
+    }
+
+    @Override
+    public synchronized void close() {
+        if (myDataBase != null) myDataBase.close();
+        super.close();
+    }
+
+    // لا نستخدم onCreate/onUpgrade: النسخ والترقية يجريان يدوياً في openDataBase
+    @Override
+    public void onCreate(SQLiteDatabase db) {
+    }
+
+    @Override
+    public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
     }
 }
