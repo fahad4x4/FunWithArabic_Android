@@ -228,6 +228,29 @@ public class DataBaseHelper extends SQLiteOpenHelper {
         return list;
     }
 
+    /** كل النتائج: {id, name, CA, WA, finalR, played_at} — الأحدث أولاً. */
+    public List<String[]> getAllResults() {
+        List<String[]> list = new ArrayList<>();
+        Cursor c = myDataBase.rawQuery(
+                "SELECT id, name, CA, WA, finalR, played_at FROM results ORDER BY id DESC", null);
+        while (c.moveToNext()) {
+            list.add(new String[]{
+                    String.valueOf(c.getLong(0)),
+                    c.getString(1),
+                    String.valueOf(c.getInt(2)),
+                    String.valueOf(c.getInt(3)),
+                    String.valueOf(c.getInt(4)),
+                    c.isNull(5) ? "" : c.getString(5)
+            });
+        }
+        c.close();
+        return list;
+    }
+
+    public void deleteResult(long id) {
+        myDataBase.delete("results", "id=?", new String[]{String.valueOf(id)});
+    }
+
     private static String today() {
         return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
     }
