@@ -1,4 +1,3 @@
-
 /*
  * Copyright (c) 2015. Fahad Alduraibi
  *
@@ -14,6 +13,8 @@ import android.content.pm.ApplicationInfo;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.Button;
+import android.widget.TextView;
 
 public class MainActivity extends Activity {
 
@@ -22,13 +23,27 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        // TODO: maybe check the DB and copy/update at this stage, could be a thread!
+        TextView title = findViewById(R.id.appTitle);
+        TextView subtitle = findViewById(R.id.subtitle);
+        Button play = findViewById(R.id.btnPlay);
+        Button results = findViewById(R.id.btnResults);
+        Button settings = findViewById(R.id.btnSettings);
+        Button about = findViewById(R.id.btnAbout);
 
-        // زر تجريبي (Play Games لم يُنفَّذ) — يظهر في نسخة التطوير فقط
-        View debugBtn = findViewById(R.id.btnPlayGames);
-        if (debugBtn != null && !isDebuggable()) {
-            debugBtn.setVisibility(View.GONE);
-        }
+        title.setTypeface(Fonts.bold(this));
+        subtitle.setTypeface(Fonts.regular(this));
+        play.setTypeface(Fonts.bold(this));
+        results.setTypeface(Fonts.bold(this));
+        settings.setTypeface(Fonts.bold(this));
+        about.setTypeface(Fonts.bold(this));
+
+        play.setOnClickListener(v -> {
+            startActivity(new Intent(this, GameActivity.class));
+            overridePendingTransition(R.animator.activity_anime1, R.animator.activity_anime2);
+        });
+        results.setOnClickListener(v -> startActivity(new Intent(this, Results.class)));
+        settings.setOnClickListener(v -> startActivity(new Intent(this, Settings.class)));
+        about.setOnClickListener(v -> showAbout());
     }
 
     private boolean isDebuggable() {
@@ -58,28 +73,4 @@ public class MainActivity extends Activity {
                 .setNegativeButton(R.string.about_close, null)
                 .show();
     }
-
-    public void buttonsOnClick(View v) {
-        switch (v.getId()) {
-            case R.id.btnStart:
-                Intent intent = new Intent(this, GameActivity.class);
-                startActivity(intent);
-
-                // Activity animation
-                overridePendingTransition(R.animator.activity_anime1, R.animator.activity_anime2);
-                break;
-            case R.id.btnAboutUs:
-                showAbout();
-                break;
-            case R.id.resultsbtn:
-                startActivity(new Intent(this,Results.class));
-                break;
-            case R.id.btnExit:
-                finish();
-                break;
-            default: //do nothing
-                break;
-        }
-    }
-
 }

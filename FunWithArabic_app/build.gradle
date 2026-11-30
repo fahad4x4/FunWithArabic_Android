@@ -31,4 +31,5 @@ android {
 dependencies {
     // Direct replacement for com.android.support:percent (the only dependency in the 2016 build)
     implementation 'androidx.percentlayout:percentlayout:1.0.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
 }

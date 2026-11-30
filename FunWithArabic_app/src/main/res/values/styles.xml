@@ -3,61 +3,68 @@
   ~ Copyright (c) 2015. Fahad Alduraibi
   ~ http://www.fadvisor.net
   -->
-
 <resources>
 
-    <!-- Base application theme. -->
-    <style name="AppTheme" parent="android:Theme.NoTitleBar.Fullscreen">
-
-        <!-- Customize your theme here. -->
+    <!-- ثيم التطبيق: خلفية فاتحة مريحة للأطفال، بلا شريط عنوان -->
+    <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/bg_screen</item>
+        <item name="android:statusBarColor">@color/bg_screen</item>
+        <item name="android:navigationBarColor">@color/bg_screen</item>
+        <item name="android:textColorPrimary">@color/text_primary</item>
     </style>
 
+    <style name="AppTheme.Fullscreen">
+        <item name="android:windowFullscreen">true</item>
+    </style>
+
+    <!-- أزرار كبيرة بخط Tajawal -->
+    <style name="BtnPrimary">
+        <item name="android:layout_height">@dimen/btn_height_large</item>
+        <item name="android:background">@drawable/bg_button_primary</item>
+        <item name="android:textColor">@color/text_on_color</item>
+        <item name="android:textSize">@dimen/text_button</item>
+        <item name="android:fontFamily">@font/tajawal_bold</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:minHeight">@dimen/touch_min</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="android:gravity">center</item>
+    </style>
+
+    <style name="BtnSecondary" parent="BtnPrimary">
+        <item name="android:background">@drawable/bg_button_secondary</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:layout_height">@dimen/btn_height</item>
+        <item name="android:textSize">20sp</item>
+    </style>
+
+    <style name="QuestionText">
+        <item name="android:textSize">@dimen/text_question</item>
+        <item name="android:textColor">@color/question_text</item>
+        <item name="android:fontFamily">@font/noto_naskh</item>
+        <item name="android:gravity">center</item>
+        <item name="android:lineSpacingMultiplier">1.4</item>
+    </style>
+
+    <style name="AnswerButton" parent="BtnPrimary">
+        <item name="android:layout_height">96dp</item>
+        <item name="android:textSize">@dimen/text_answer</item>
+        <item name="android:background">@drawable/bg_answer</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:paddingLeft">8dp</item>
+        <item name="android:paddingRight">8dp</item>
+    </style>
+
+    <style name="SettingsLabel">
+        <item name="android:textSize">@dimen/text_body</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:fontFamily">@font/tajawal</item>
+    </style>
+    <!-- نمط قديم لشاشة اللعب القديمة (يُحذف في المرحلة 1ب) -->
     <style name="button_selection" parent="@android:style/Widget.Button">
         <item name="android:textColor">@color/white</item>
         <item name="android:textSize">16sp</item>
-        <item name="android:background">@drawable/button_blue1</item>
+        <item name="android:background">@android:color/transparent</item>
         <item name="android:focusable">true</item>
         <item name="android:clickable">true</item>
-        <item name="android:paddingRight">@dimen/md_button_padding</item>
-        <item name="android:paddingLeft">@dimen/md_button_padding</item>
-        <item name="android:minWidth">@dimen/md_button_minWidth</item>
-        <item name="android:minHeight">@dimen/md_button_minHeight</item>
-        <item name="android:layout_marginRight">@dimen/md_button_horz_margin</item>
-        <item name="android:layout_marginLeft">@dimen/md_button_horz_margin</item>
-        <item name="android:layout_marginTop">@dimen/md_button_vert_margin</item>
-        <item name="android:layout_marginBottom">@dimen/md_button_vert_margin</item>
     </style>
-
-    <style name="style_btn_blue1" parent="@android:style/Widget.Button">
-        <item name="android:textColor">@color/white</item>
-        <item name="android:textSize">16sp</item>
-        <item name="android:background">@drawable/button_blue1</item>
-        <item name="android:focusable">true</item>
-        <item name="android:clickable">true</item>
-        <item name="android:paddingRight">@dimen/md_button_padding</item>
-        <item name="android:paddingLeft">@dimen/md_button_padding</item>
-        <item name="android:minWidth">@dimen/md_button_minWidth</item>
-        <item name="android:minHeight">@dimen/md_button_minHeight</item>
-        <item name="android:layout_marginRight">@dimen/md_button_horz_margin</item>
-        <item name="android:layout_marginLeft">@dimen/md_button_horz_margin</item>
-        <item name="android:layout_marginTop">@dimen/md_button_vert_margin</item>
-        <item name="android:layout_marginBottom">@dimen/md_button_vert_margin</item>
-    </style>
-
-    <style name="style_btn_blue2" parent="@android:style/Widget.Button">
-        <item name="android:textColor">@color/white</item>
-        <item name="android:textSize">16sp</item>
-        <item name="android:background">@drawable/button_blue2</item>
-        <item name="android:focusable">true</item>
-        <item name="android:clickable">true</item>
-        <item name="android:paddingRight">@dimen/md_button_padding</item>
-        <item name="android:paddingLeft">@dimen/md_button_padding</item>
-        <item name="android:minWidth">@dimen/md_button_minWidth</item>
-        <item name="android:minHeight">@dimen/md_button_minHeight</item>
-        <item name="android:layout_marginRight">@dimen/md_button_horz_margin</item>
-        <item name="android:layout_marginLeft">@dimen/md_button_horz_margin</item>
-        <item name="android:layout_marginTop">@dimen/md_button_vert_margin</item>
-        <item name="android:layout_marginBottom">@dimen/md_button_vert_margin</item>
-    </style>
-
 </resources>

@@ -30,3 +30,6 @@ proguard/
 *.iml
 
 .idea/
+# أصول مرخّصة من Shutterstock أو غيرها — لا تُرفع إلى مستودع GPL عام
+/vector/
+*.eps

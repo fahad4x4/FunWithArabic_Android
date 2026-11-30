@@ -35,6 +35,11 @@
         <activity android:name=".Results"
             android:exported="false" >
         </activity>
+        <activity
+            android:name=".Settings"
+            android:exported="false"
+            android:label="@string/settings_title" >
+        </activity>
     </application>
 
 </manifest>

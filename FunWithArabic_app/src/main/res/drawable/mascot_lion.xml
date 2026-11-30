@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- شخصية «سعد» الأسد — رسم متجهي أصلي، بلا أي أصول مرخّصة من أطراف ثالثة -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp" android:height="120dp"
+    android:viewportWidth="96" android:viewportHeight="96">
+
+    <!-- اللبدة -->
+    <path android:fillColor="#FFE08A3C" android:pathData="M8,50 a40,40 0 1,0 80,0 a40,40 0 1,0 -80,0 Z"/>
+    <path android:fillColor="#FFF0A64A" android:pathData="M78.0,50.0 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0 Z"/>
+    <path android:fillColor="#FFF0A64A" android:pathData="M72.8,69.5 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0 Z"/>
+    <path android:fillColor="#FFF0A64A" android:pathData="M58.5,83.8 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0 Z"/>
+    <path android:fillColor="#FFF0A64A" android:pathData="M39.0,89.0 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0 Z"/>
+    <path android:fillColor="#FFF0A64A" android:pathData="M19.5,83.8 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0 Z"/>
+    <path android:fillColor="#FFF0A64A" android:pathData="M5.199999999999999,69.5 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0 Z"/>
+    <path android:fillColor="#FFF0A64A" android:pathData="M0.0,50.0 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0 Z"/>
+    <path android:fillColor="#FFF0A64A" android:pathData="M5.199999999999999,30.5 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0 Z"/>
+    <path android:fillColor="#FFF0A64A" android:pathData="M19.5,16.2 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0 Z"/>
+    <path android:fillColor="#FFF0A64A" android:pathData="M39.0,11.0 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0 Z"/>
+    <path android:fillColor="#FFF0A64A" android:pathData="M58.5,16.2 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0 Z"/>
+    <path android:fillColor="#FFF0A64A" android:pathData="M72.8,30.5 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0 Z"/>
+
+    <!-- الأذنان -->
+    <path android:fillColor="#FFD59E" android:pathData="M18,31 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0 Z"/>
+    <path android:fillColor="#FFD59E" android:pathData="M60,31 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0 Z"/>
+    <path android:fillColor="#FFF3B98A" android:pathData="M22,31 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0 Z"/>
+    <path android:fillColor="#FFF3B98A" android:pathData="M64,31 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0 Z"/>
+
+    <!-- الوجه -->
+    <path android:fillColor="#FFFFD59E" android:pathData="M16,50 a32,32 0 1,0 64,0 a32,32 0 1,0 -64,0 Z"/>
+
+    <!-- العينان -->
+    <path android:fillColor="#FF3A2E24" android:pathData="M32,46 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0 Z"/>
+    <path android:fillColor="#FF3A2E24" android:pathData="M54,46 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0 Z"/>
+    <path android:fillColor="#FFFFFFFF" android:pathData="M33.5,44.2 a1.7,1.7 0 1,0 3.4,0 a1.7,1.7 0 1,0 -3.4,0 Z"/>
+    <path android:fillColor="#FFFFFFFF" android:pathData="M55.5,44.2 a1.7,1.7 0 1,0 3.4,0 a1.7,1.7 0 1,0 -3.4,0 Z"/>
+
+    <!-- الأنف -->
+    <path android:fillColor="#FFC56A5A" android:pathData="M44,56 l4,5 l4,-5 Z"/>
+
+    <!-- الفم -->
+    <path android:strokeColor="#FF3A2E24" android:strokeWidth="2.2" android:strokeLineCap="round"
+        android:fillColor="#00000000" android:pathData="M41,63 q4,5 7,0 q3,5 7,0"/>
+
+    <!-- الوجنتان -->
+    <path android:fillColor="#44FF8A80" android:pathData="M23,56 a6,6 0 1,0 12,0 a6,6 0 1,0 -12,0 Z"/>
+    <path android:fillColor="#44FF8A80" android:pathData="M61,56 a6,6 0 1,0 12,0 a6,6 0 1,0 -12,0 Z"/>
+
+    <!-- الشعيرات -->
+    <path android:strokeColor="#FF3A2E24" android:strokeWidth="1.6" android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M12,52 L28,54 M12,60 L28,60 M68,54 L84,52 M68,60 L84,60"/>
+</vector>

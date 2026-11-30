@@ -7,7 +7,6 @@
     <string name="title_activity_game">اللعب</string>
     <string name="btnBack"><![CDATA[<-]]></string>
     <string name="start">إبدا</string>
-    <string name="exit">اخرج</string>
     <string name="resultsbtn">عرض النتائج</string>
     <string name="aboutus">عن البرنامج</string>
     <string name="titleInstruction">
@@ -24,4 +23,30 @@
     <string name="about_license">الترخيص</string>
     <string name="about_close">إغلاق</string>
     <string name="about_license_url" translatable="false">https://github.com/fduraibi/FunWithArabic_Android/blob/master/LICENSE</string>
+
+    <!-- المرحلة 1: الواجهة الجديدة -->
+    <string name="home_subtitle">هيا نلعب ونتعلّم العربية</string>
+    <string name="play">العب</string>
+    <string name="settings">الإعدادات</string>
+    <string name="correct_feedback">أحسنت!</string>
+    <string name="wrong_feedback">حاول مرة أخرى!</string>
+    <string name="next">التالي</string>
+    <string name="round_finished">انتهت الجولة</string>
+    <string name="play_again">العب مرة أخرى</string>
+    <string name="go_home">الرئيسية</string>
+    <string name="save_score">احفظ نتيجتي</string>
+    <string name="exit">اخرج</string>
+
+    <string name="settings_title">الإعدادات</string>
+    <string name="setting_sound">الأصوات</string>
+    <string name="setting_sound_desc">مؤثرات صوتية عند الإجابة</string>
+    <string name="setting_tashkeel">إظهار التشكيل</string>
+    <string name="setting_tashkeel_desc">يُفضّل إبقاؤه مفعّلاً للمبتدئين</string>
+    <string name="setting_long_round">جولة أطول</string>
+    <string name="setting_long_round_desc">10 أسئلة بدل 5</string>
+
+    <string name="cd_mascot">قطة ودودة ترافقك في اللعبة</string>
+    <string name="cd_star">نجمة</string>
+    <string name="cd_progress">تقدّم الجولة</string>
+    <string name="cd_mascot_lion">سعد الأسد يرافقك في اللعبة</string>
 </resources>
