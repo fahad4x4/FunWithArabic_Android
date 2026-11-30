@@ -2,6 +2,14 @@ plugins {
     id 'com.android.application'
 }
 
+// مفتاح التوقيع يُقرأ من ملف خارج المستودع (keystore.properties).
+// إن غاب، يُبنى المشروع بنجاح لكن النسخة النهائية غير موقّعة.
+def keystorePropsFile = rootProject.file("keystore.properties")
+def keystoreProps = new Properties()
+if (keystorePropsFile.exists()) {
+    keystorePropsFile.withInputStream { keystoreProps.load(it) }
+}
+
 android {
     namespace 'net.fadvisor.funwitharabic'
     compileSdk 35
@@ -11,14 +19,28 @@ android {
         // AGP 8 no longer supports minSdk 15; 21 covers ~99% of active devices.
         minSdk 21
         targetSdk 35
-        versionCode 3
-        versionName "1.2"
+        versionCode 4
+        versionName "2.0"
+    }
+
+    signingConfigs {
+        release {
+            if (keystorePropsFile.exists()) {
+                storeFile rootProject.file(keystoreProps['storeFile'])
+                storePassword keystoreProps['storePassword']
+                keyAlias keystoreProps['keyAlias']
+                keyPassword keystoreProps['keyPassword']
+            }
+        }
     }
 
     buildTypes {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (keystorePropsFile.exists()) {
+                signingConfig signingConfigs.release
+            }
         }
     }
 

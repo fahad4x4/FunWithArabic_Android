@@ -1,69 +1,64 @@
-# Fun With Arabic تمتع مع العربية
-[![Android CI](https://github.com/fduraibi/FunWithArabic_Android/actions/workflows/android.yml/badge.svg)](https://github.com/fduraibi/FunWithArabic_Android/actions/workflows/android.yml)
-[![GPL License](https://img.shields.io/badge/license-GPL-blue.svg?style=flat)](https://github.com/fduraibi/FunWithArabic_Android/blob/master/LICENSE)
-[![Codacy Badge](https://api.codacy.com/project/badge/grade/d5383c4bc7954cf3a208026044e272ca)](https://www.codacy.com/app/fduraibi/FunWithArabic_Android)
+# تمتع مع العربية — Fun With Arabic
 
-برنامج معد للاطفال بهدف تعليمهم اللغة العربية بطريقة المسابقات
+لعبة مسابقات أندرويد لتعليم الأطفال (5–9 سنوات) اللغة العربية: أسئلة بفئات ومستويات، نجوم بدل الأرقام، وشخصية مرافقة.
+يعمل **بلا إنترنت، بلا حساب، وبلا أي صلاحية**.
 
+> هذا المشروع نسخة مطوّرة من [fduraibi/FunWithArabic_Android](https://github.com/fduraibi/FunWithArabic_Android)
+> للمؤلف **Fahad Alduraibi**، بترخيص **GPL-3.0**. الأصل مذكور داخل التطبيق في «عن البرنامج».
 
+<p align="center">
+  <img src="FunWithArabic_app/src/main/ic_launcher-web.png" width="120" alt="أيقونة التطبيق">
+</p>
 
-البرنامج لايزال في مراحلة الأولية ولا يزال ينقصة الكثير مثل:
-- قاعدة البيانات تحتاج الى المزيد من الاسئلة والاجوبة (مع التنقيح والتصحيح)
-- واجهة رسومية جذابة وشعار
-- مؤترات عند اختيار اجابة صحيحة او خاطئة
-- تسجيل النتائج
-- تقديم نوعين على الاقل من التحدي 1- تحدي ضد الوقت، 2-تحدي لوصول درجة معينة
-- ربط النتائج مع خدمة العاب قووقل لعرض نتائج الجميع (اختياري للمستخدم)
-- اضافة خاصية التحدي عبر الانترنت (خاصية متقدمة)
-- امكانية اضافة جمل جديدة ورفعها للخادم (يتم التحقق منها قبل اعتمادها)
+## المزايا
 
-Quiz style Android game to teach Arabic, intended for kids
-still in Alpha stage and needs more work.
+- **165 سؤالاً** في **14 فئة** (أفعال، مفردات، عكس ومرادف، إملاء، فهم مقروء، أرقام وأيام، أمثال…) و**3 مستويات**.
+- **اختيار اللاعب**: بطاقات للأطفال المحفوظين برمز تعبيري لكل واحد، أو «لاعب جديد»، أو «ضيف».
+- **جولة بلا ضغط**: نجوم للتقدّم، «أحسنت!» و«حاول مرة أخرى!»، بلا مؤقّت ولا نتيجة سالبة.
+- **النتائج**: تُحفظ تلقائياً لكل لاعب، وتُعرض بالنجوم والتاريخ، مع إمكانية الحذف.
+- **إعدادات**: الأصوات · إظهار التشكيل · جولة أطول (10 أسئلة).
+- **التشكيل الكامل** ظاهر في كل سؤال وخياراته.
+- **RTL كامل**، أزرار ≥ 64dp، ووصف صوتي لكل عنصر تفاعلي.
 
-للمزيد من المعلومات أو الرغبة في المساهمة راجع صفحة المشروع على الرابط
+## البناء
 
-http://www.fadvisor.net/blog/funwitharabic/
-
-او تواصل معي على [تويتر](https://twitter.com/Fahad_Alduraibi)
-
-
----
-
-## Building with a current toolchain (2026)
-
-The 2016 build used AGP 2.1, Gradle 2.10 and jcenter — none of which work anymore.
-The project now builds with a supported toolchain:
-
-| | Before | Now |
-|---|---|---|
-| Gradle | 2.10 | 8.9 |
-| Android Gradle Plugin | 2.1.0 | 8.6.1 |
-| Repositories | jcenter (shut down) | `google()` + `mavenCentral()` |
-| compileSdk / targetSdk | 23 | 35 |
-| minSdk | 15 | 21 |
-| Support library | `com.android.support:percent:23.3.0` | `androidx.percentlayout:percentlayout:1.0.0` |
-| CI | Travis CI | GitHub Actions |
-
-### Requirements
-
-- JDK 17
-- Android SDK 35
-
-### Build
+**المتطلبات:** JDK 17 · Android SDK 35
 
 ```bash
-./gradlew :FunWithArabic_app:assembleDebug     # APK → FunWithArabic_app/build/outputs/apk/debug/
-./gradlew :FunWithArabic_app:assembleRelease   # unsigned release APK
+./gradlew :FunWithArabic_app:assembleDebug     # نسخة التطوير
+./gradlew :FunWithArabic_app:assembleRelease   # نسخة الإصدار
+./gradlew :FunWithArabic_app:lintDebug         # فحص الجودة
 ```
 
-### بناء المشروع
+### التوقيع
+
+الملف `keystore.properties` **لا يُرفع** إلى المستودع. أنشئه في جذر المشروع:
+
+```properties
+storeFile=keystore/release.jks
+storePassword=********
+keyAlias=********
+keyPassword=********
+```
+
+بدونه يُبنى المشروع بنجاح لكن الناتج `*-unsigned.apk` غير قابل للتثبيت.
+
+## قاعدة الأسئلة
+
+المصدر الوحيد للحقيقة هو `questions/questions.json`؛ لا تُعدَّل `bayanat.db` يدوياً.
 
 ```bash
-# المتطلبات: JDK 17 و Android SDK 35
-./gradlew :FunWithArabic_app:assembleDebug     # نسخة التصحيح
-./gradlew :FunWithArabic_app:assembleRelease   # نسخة الإصدار (غير موقّعة)
+python3 tools/validate_questions.py    # يفشل عند أي مخالفة (9 قواعد)
+python3 tools/build_db.py              # يبني assets/bayanat.db
 ```
 
-> `android.nonFinalResIds=false` and `android.nonTransitiveRClass=false` are required because the
-> existing code uses `switch (R.id...)`, which needs constant fields. Converting those to `if/else`
-> would let the defaults be re-enabled.
+- `a1` في القاعدة = الإجابة الصحيحة دائماً، والتطبيق يخلط مواضع الأزرار.
+- أي إضافة أسئلة تتطلب رفع `DB_VERSION` في `tools/build_db.py` و`DataBaseHelper.java`
+  لتصل إلى المستخدمين الحاليين عبر الترحيل (الذي يحفظ نتائجهم).
+
+التفاصيل الكاملة: [`docs/app-overview.md`](docs/app-overview.md) · [`tools/README.md`](tools/README.md)
+
+## الترخيص
+
+**GPL-3.0** — انظر [LICENSE](LICENSE). أي تعديل أو توزيع يبقى تحت الترخيص نفسه مع الإبقاء على إسناد المؤلف الأصلي.
+الأصول البصرية والصوتية موثّقة في [`docs/ASSETS.md`](docs/ASSETS.md).

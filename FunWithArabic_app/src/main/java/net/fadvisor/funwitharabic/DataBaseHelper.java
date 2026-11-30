@@ -344,9 +344,10 @@ public class DataBaseHelper extends SQLiteOpenHelper {
 
         int results[] = new int[3];
         if (cursor.moveToFirst()) {
-            results[0] = cursor.getInt(cursor.getColumnIndex("CA"));
-            results[1] = cursor.getInt(cursor.getColumnIndex("WA"));
-            results[2] = cursor.getInt(cursor.getColumnIndex("finalR"));
+            // GET_COLUMN_INDEX قد يعيد -1 لو تغيّر المخطط — نقرأ بالفهارس الثابتة
+            results[0] = cursor.getInt(cursor.getColumnIndexOrThrow("CA"));
+            results[1] = cursor.getInt(cursor.getColumnIndexOrThrow("WA"));
+            results[2] = cursor.getInt(cursor.getColumnIndexOrThrow("finalR"));
         }
         cursor.close();
         return results;
