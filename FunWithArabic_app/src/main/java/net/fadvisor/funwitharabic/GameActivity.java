@@ -1,4 +1,3 @@
-
 /*
  * Copyright (c) 2015. Fahad Alduraibi
  *
@@ -9,12 +8,10 @@ package net.fadvisor.funwitharabic;
 
 import android.app.Activity;
 import android.app.AlertDialog;
-import android.content.DialogInterface;
-import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.database.Cursor;
 import android.graphics.Color;
 import android.graphics.Typeface;
-import android.graphics.drawable.StateListDrawable;
 import android.media.AudioAttributes;
 import android.media.AudioManager;
 import android.media.SoundPool;
@@ -22,294 +19,334 @@ import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
-import android.widget.EditText;
-import android.widget.ImageButton;
-import android.widget.ProgressBar;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * شاشة اللعب — جولة من أسئلة بلا تكرار، تقدّم بالنجوم، وتغذية راجعة لطيفة.
+ */
 public class GameActivity extends Activity {
 
-    private static final int MAX_STREAMS = 1;
+    private static final int MAX_STREAMS = 2;
+
     private TextView txtQ;
-    private TextView txtQT;
-    private ShapedButton btnA[] = new ShapedButton[4];
-    private ImageButton btnResult;
-    private int correctA;
-    private List<Integer> rndList;   // Random list for the answers
-    private Random rndValue;    // Random value for the DB record query
+    private TextView feedback;
+    private final Button[] btnA = new Button[4];
+    private Button btnNext;
+    private LinearLayout starsRow;
+
+    private int correctA;                 // موضع الزر الذي يحمل الإجابة الصحيحة
+    private final List<Integer> rndList = new ArrayList<>();
+    private Random rndValue;
     private DataBaseHelper myDB;
-    private int DB_TOTAL;
+
     private SoundPool mySoundPool;
-    private int sound_correct;
-    private boolean soundLoaded_correct = false;
-    private int sound_wrong;
-    private boolean soundLoaded_wrong = false;
-    private int sound_select;
-    private boolean soundLoaded_select = false;
+    private int sound_correct, sound_wrong, sound_select, sound_celebrate;
+    private boolean loaded_correct, loaded_wrong, loaded_select, loaded_celebrate;
+    private boolean soundOn;
 
+    private int totalQuestions;           // 5 أو 10 حسب الإعدادات، وبحدّ عدد أسئلة الفئة
+    private int answeredCount;
+    private int correctCount;
+    private int wrongCount;
+    private boolean answered;             // هل أُجيب على السؤال الحالي؟
+    private boolean tashkeelOn;
 
-    private TextView C_Answers; // The right answers counter in the top of the layout
-    private TextView W_Answers;// The wrong answers counter in the top of the layout
-    private TextView score;
-
-    private int C_Answers_num;
-    private int W_Answers_num;
-    private int score_num;
-
-    private ProgressBar progress; // The progress of the player (Max = NumberOfQ)
+    /** معرّفات الأسئلة المرشّحة (فئة/مستوى) بترتيب عشوائي — بلا تكرار داخل الجولة */
+    private final List<Integer> pool = new ArrayList<>();
+    private int poolIndex;
+    private String filterCat;
+    private String filterLevel;
+    private long playerId = -1;
+    private String playerName = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_game);
 
+        soundOn = Prefs.isSoundOn(this);
+        tashkeelOn = Prefs.isTashkeelOn(this);
+        totalQuestions = Prefs.questionsPerRound(this);
+
+        initSounds();
+
+        txtQ = findViewById(R.id.txtQ);
+        feedback = findViewById(R.id.feedback);
+        btnNext = findViewById(R.id.btnNext);
+        starsRow = findViewById(R.id.starsRow);
+
+        Typeface naskh = Fonts.naskh(this);
+        Typeface bold = Fonts.bold(this);
+        txtQ.setTypeface(naskh);
+        feedback.setTypeface(bold);
+        btnNext.setTypeface(bold);
+        btnNext.setOnClickListener(v -> onNextPressed());
+
+        int[] ids = {R.id.btn0, R.id.btn1, R.id.btn2, R.id.btn3};
+        for (int i = 0; i < 4; i++) {
+            btnA[i] = findViewById(ids[i]);
+            btnA[i].setTypeface(bold);
+            final int index = i;
+            btnA[i].setOnClickListener(v -> onAnswer(index));
+        }
+
+        for (int i = 0; i < 4; i++) {
+            rndList.add(i);
+        }
+        rndValue = new Random();
+
+        myDB = new DataBaseHelper(this);
+        myDB.openDataBase();
+
+        playerId = Prefs.getPlayerId(this);
+        playerName = Prefs.getPlayerName(this);
+        if (playerName == null || playerName.trim().isEmpty()) {
+            playerName = getString(R.string.default_player);
+        }
+
+        filterCat = getIntent().getStringExtra("cat");
+        filterLevel = getIntent().getStringExtra("level");
+        pool.addAll(myDB.getQuestionIds(filterCat, filterLevel));
+        Collections.shuffle(pool);
+
+        if (pool.isEmpty()) {
+            Toast.makeText(this, R.string.no_questions, Toast.LENGTH_LONG).show();
+            finish();
+            return;
+        }
+
+        buildStarsRow();
+        startNewGame();
+    }
+
+    private void initSounds() {
         if (Build.VERSION.SDK_INT < 21) {
-            //noinspection deprecation
             mySoundPool = new SoundPool(MAX_STREAMS, AudioManager.STREAM_MUSIC, 0);
         } else {
             AudioAttributes attr = new AudioAttributes.Builder()
                     .setUsage(AudioAttributes.USAGE_GAME)
                     .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                     .build();
-
-            mySoundPool = new SoundPool.Builder().setAudioAttributes(attr).setMaxStreams(MAX_STREAMS).build();
+            mySoundPool = new SoundPool.Builder().setAudioAttributes(attr)
+                    .setMaxStreams(MAX_STREAMS).build();
         }
 
-        mySoundPool.setOnLoadCompleteListener(new SoundPool.OnLoadCompleteListener() {
-
-            @Override
-            public void onLoadComplete(SoundPool soundPool, int sampleId, int status) {
-                if (sampleId == sound_correct)
-                    soundLoaded_correct = true;
-                else if (sampleId == sound_wrong)
-                    soundLoaded_wrong = true;
-                else if (sampleId == sound_select)
-                    soundLoaded_select = true;
-            }
+        mySoundPool.setOnLoadCompleteListener((soundPool, sampleId, status) -> {
+            if (sampleId == sound_correct) loaded_correct = true;
+            else if (sampleId == sound_wrong) loaded_wrong = true;
+            else if (sampleId == sound_select) loaded_select = true;
+            else if (sampleId == sound_celebrate) loaded_celebrate = true;
         });
 
         sound_correct = mySoundPool.load(this, R.raw.sound_correct, 1);
         sound_wrong = mySoundPool.load(this, R.raw.sound_wrong, 1);
         sound_select = mySoundPool.load(this, R.raw.sound_select, 1);
+        sound_celebrate = mySoundPool.load(this, R.raw.sound_celebrate, 1);
+    }
 
-        txtQ = (TextView) findViewById(R.id.txtQ);
-        txtQT = (TextView) findViewById(R.id.txtQT);
-
-        C_Answers = (TextView)findViewById(R.id.correct_ans_count);
-        W_Answers = (TextView)findViewById(R.id.wrong_ans_count);
-        score = (TextView)findViewById(R.id.result_count);
-
-        btnA[0] = (ShapedButton) findViewById(R.id.btn0);
-        btnA[1] = (ShapedButton) findViewById(R.id.btn1);
-        btnA[2] = (ShapedButton) findViewById(R.id.btn2);
-        btnA[3] = (ShapedButton) findViewById(R.id.btn3);
-        btnResult = (ImageButton) findViewById(R.id.btnResult);
-
-        // Set the font of these elements to Noto Naskh
-        Typeface type = Typeface.createFromAsset(getAssets(),"fonts/NotoNaskhArabicUI-Regular.ttf");
-        txtQ.setTypeface(type);
-        txtQT.setTypeface(type);
-        for (int i = 0; i < 4; i++) {
-            btnA[i].setTypeface(type);
+    private void play(int soundId, boolean loaded) {
+        if (soundOn && loaded) {
+            mySoundPool.play(soundId, 1, 1, 1, 0, 1);
         }
+    }
 
-        // TODO: Make the NumberOfQ changeable before game start .
-        int NumberOfQ; // Number of questions (It will be changeable before game starts)
-        NumberOfQ = 5;
-        progress = (ProgressBar)findViewById(R.id.progress);
-        progress.setMax(NumberOfQ);
+    /** صفّ النجوم: نجمة لكل سؤال في الجولة. */
+    private void buildStarsRow() {
+        starsRow.removeAllViews();
+        int size = (int) getResources().getDimension(R.dimen.space_l);
+        for (int i = 0; i < totalQuestions; i++) {
+            ImageView star = new ImageView(this);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(size, size);
+            lp.setMarginStart(2);
+            star.setLayoutParams(lp);
+            star.setImageResource(R.drawable.star_empty);
+            star.setContentDescription(getString(R.string.cd_star));
+            starsRow.addView(star);
+        }
+    }
 
-        // Used for randomizing the answers (these are the button numbers)
-        rndList = new ArrayList<>();
-        rndList.add(0);
-        rndList.add(1);
-        rndList.add(2);
-        rndList.add(3);
-
-        rndValue = new Random();
-
-        myDB = new DataBaseHelper(this);
-        myDB.openDataBase();
-        DB_TOTAL = myDB.getTotalRecords();
-        startNewGame();
+    private void refreshStars() {
+        for (int i = 0; i < starsRow.getChildCount(); i++) {
+            ((ImageView) starsRow.getChildAt(i))
+                    .setImageResource(i < answeredCount ? R.drawable.star_filled : R.drawable.star_empty);
+        }
     }
 
     private void startNewGame() {
-
-        // Reset all items to their initial values
-        progress.setProgress(0);
-        C_Answers.setText("0");
-        W_Answers.setText("0");
-        score.setText("0");
-
-        // Get a new question from the dataabse
+        Collections.shuffle(pool);
+        poolIndex = 0;
+        totalQuestions = Math.max(1, Math.min(Prefs.questionsPerRound(this), pool.size()));
+        buildStarsRow();
+        answeredCount = 0;
+        correctCount = 0;
+        wrongCount = 0;
+        refreshStars();
         fetchNewQ();
     }
 
-    @Override
-    protected void onDestroy() {
-        myDB.close();
-        mySoundPool.release();
-
-        super.onDestroy();
-    }
-
-    public void buttonsOnClick(View v) {
-        int Answer = -1;
-        switch (v.getId()) {
-            case R.id.btnBack:
-                onBackPressed();
-                break;
-            case R.id.btnResult:
-                if (soundLoaded_select) {
-                    mySoundPool.play(sound_select, 1, 1, 1, 0, 1);
-                }
-
-                if (progress.getProgress() == progress.getMax()){
-                    FinishTheGame(C_Answers_num,W_Answers_num,score_num);
-                } else{
-                    fetchNewQ();
-                }
-                break;
-
-            case R.id.btn0:
-                Answer = 0;
-                break;
-
-            case R.id.btn1:
-                Answer = 1;
-                break;
-
-            case R.id.btn2:
-                Answer = 2;
-                break;
-
-            case R.id.btn3:
-                Answer = 3;
-                break;
-
-            default: //do nothing
-                break;
-        }
-
-        if (Answer >= 0) {
-
-            C_Answers_num = Integer.parseInt(C_Answers.getText().toString());
-            W_Answers_num = Integer.parseInt(W_Answers.getText().toString());
-            score_num = Integer.parseInt(score.getText().toString());
-
-            checkAnswer(Answer);
-        }
-    }
-
-    private void checkAnswer(int Answer) {
-        // Set all button to gray then color the correct and wrong ones
-        btnA[0].setColor(Color.LTGRAY);
-        btnA[1].setColor(Color.LTGRAY);
-        btnA[2].setColor(Color.LTGRAY);
-        btnA[3].setColor(Color.LTGRAY);
-
-        if (Answer == correctA) {
-            btnA[Answer].setColor(Color.GREEN);
-
-            C_Answers.setText(String.valueOf(C_Answers_num + 1));
-            score.setText(String.valueOf(score_num + 1));
-
-            btnResult.setImageResource(R.drawable.correct_answer);
-
-            if (soundLoaded_correct) {
-                mySoundPool.play(sound_correct, 1, 1, 1, 0, 1);
-            }
-        } else {
-            btnA[Answer].setColor(Color.RED);
-            btnA[correctA].setColor(Color.GREEN);
-
-            W_Answers.setText(String.valueOf(W_Answers_num + 1));
-            score.setText(String.valueOf(score_num - 1));
-
-            btnResult.setImageResource(R.drawable.wrong_answer);
-
-            if (soundLoaded_wrong) {
-                mySoundPool.play(sound_wrong, 1, 1, 1, 0, 1);
-            }
-        }
-
-        C_Answers_num = Integer.parseInt(C_Answers.getText().toString());
-        W_Answers_num = Integer.parseInt(W_Answers.getText().toString());
-        score_num = Integer.parseInt(score.getText().toString());
-
-        // TODO: add score to the database to show the best score
-
-        /*
-        * Add DB table named (results) with 4 columns(
-        * player name , number of correct answers ,
-        * number of wrong answers , final result
-        * )
-        */
-
-
-        btnResult.setVisibility(View.VISIBLE);
-        //TODO: maybe load next Q? after some wait?
-    }
     private void fetchNewQ() {
-        // Set default colors (matching the colors we set in the XML file)
-        btnA[0].setColor(Color.parseColor("#ff6666"));
-        btnA[1].setColor(Color.parseColor("#9cd4ff"));
-        btnA[2].setColor(Color.parseColor("#aaffaa"));
-        btnA[3].setColor(Color.parseColor("#c800ff"));
+        answered = false;
+        feedback.setVisibility(View.INVISIBLE);
+        btnNext.setVisibility(View.INVISIBLE);
 
-        btnResult.setVisibility(View.INVISIBLE);
+        for (int i = 0; i < 4; i++) {
+            btnA[i].setEnabled(true);
+            btnA[i].setBackgroundTintList(ColorStateList.valueOf(answerColor(i)));
+            btnA[i].setText("");
+        }
 
-        Cursor mCursor = myDB.getData(String.valueOf(rndValue.nextInt(DB_TOTAL) + 1));
-        if (mCursor.getCount() > 0) {
-            mCursor.moveToFirst();
-            String tmpQ = qParser(mCursor.getString(1));
-            txtQ.setText(tmpQ);
-            txtQT.setText(qtParser(tmpQ));
+        Cursor mCursor = myDB.getData(String.valueOf(nextId()));
+        if (mCursor.moveToFirst()) {
+            String question = mCursor.getString(1);
+            txtQ.setText(tashkeelOn ? qParser(question) : qtParser(qParser(question)));
+
             Collections.shuffle(rndList);
-
-            correctA = (rndList.get(0)); // This one has the correct answer
+            correctA = rndList.get(0);                       // a1 هو الصحيح دائماً
             btnA[correctA].setText(mCursor.getString(2));
-            btnA[(rndList.get(1))].setText(mCursor.getString(3));
-            btnA[(rndList.get(2))].setText(mCursor.getString(4));
-            btnA[(rndList.get(3))].setText(mCursor.getString(5));
+            btnA[rndList.get(1)].setText(mCursor.getString(3));
+            btnA[rndList.get(2)].setText(mCursor.getString(4));
+            btnA[rndList.get(3)].setText(mCursor.getString(5));
         }
         mCursor.close();
+    }
 
-        progress.setProgress(progress.getProgress() + 1);
+    private int answerColor(int index) {
+        int[] colors = {R.color.answer_1, R.color.answer_2, R.color.answer_3, R.color.answer_4};
+        return getColorCompat(colors[index]);
+    }
+
+    private int getColorCompat(int resId) {
+        return Build.VERSION.SDK_INT >= 23
+                ? getResources().getColor(resId, getTheme())
+                : getResources().getColor(resId);
+    }
+
+    private void onAnswer(int index) {
+        if (answered) {
+            return;                                          // نقرة ثانية لا تُحتسب
+        }
+        answered = true;
+        for (int i = 0; i < 4; i++) {
+            btnA[i].setEnabled(false);
+        }
+
+        boolean isCorrect = index == correctA;
+        if (isCorrect) {
+            correctCount++;
+            feedback.setText(R.string.correct_feedback);
+            feedback.setTextColor(getColorCompat(R.color.brand_success));
+            play(sound_correct, loaded_correct);
+        } else {
+            wrongCount++;
+            feedback.setText(R.string.wrong_feedback);
+            feedback.setTextColor(getColorCompat(R.color.brand_secondary));
+            play(sound_wrong, loaded_wrong);
+        }
+
+        // إبراز الصحيح دائماً، وتخفيت الباقي — بلا ✘ حمراء صارمة
+        for (int i = 0; i < 4; i++) {
+            int color = (i == correctA)
+                    ? getColorCompat(R.color.answer_correct)
+                    : getColorCompat(R.color.answer_dim);
+            btnA[i].setBackgroundTintList(ColorStateList.valueOf(color));
+            btnA[i].setTextColor(i == correctA ? Color.WHITE : getColorCompat(R.color.text_muted));
+        }
+
+        answeredCount++;
+        refreshStars();
+        feedback.setVisibility(View.VISIBLE);
+        btnNext.setVisibility(View.VISIBLE);
+        btnNext.setText(answeredCount >= totalQuestions ? R.string.round_finished : R.string.next);
+    }
+
+    private void onNextPressed() {
+        play(sound_select, loaded_select);
+        if (answeredCount >= totalQuestions) {
+            finishTheGame();
+        } else {
+            fetchNewQ();
+        }
+    }
+
+    /** 1–3 نجوم حسب نسبة الإجابات الصحيحة — لا أرقام سالبة. */
+    private int earnedStars() {
+        if (answeredCount == 0) return 1;
+        double ratio = (double) correctCount / answeredCount;
+        if (ratio >= 0.8) return 3;
+        if (ratio >= 0.5) return 2;
+        return 1;
+    }
+
+    private void finishTheGame() {
+        play(sound_celebrate, loaded_celebrate);
+        int stars = earnedStars();
+
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setGravity(android.view.Gravity.CENTER);
+        content.setPadding(0, 32, 0, 8);
+
+        LinearLayout starsView = new LinearLayout(this);
+        starsView.setGravity(android.view.Gravity.CENTER);
+        int size = (int) getResources().getDimension(R.dimen.space_xl);
+        for (int i = 0; i < 3; i++) {
+            ImageView star = new ImageView(this);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(size, size);
+            lp.setMarginStart(6);
+            star.setLayoutParams(lp);
+            star.setImageResource(i < stars ? R.drawable.star_filled : R.drawable.star_empty);
+            starsView.addView(star);
+        }
+        content.addView(starsView);
+
+        TextView message = new TextView(this);
+        message.setText(getString(R.string.round_result, correctCount, totalQuestions));
+        message.setTypeface(Fonts.regular(this));
+        message.setTextSize(18);
+        message.setPadding(0, 16, 0, 0);
+        message.setGravity(android.view.Gravity.CENTER);
+        content.addView(message);
+
+        // تُحفظ النتيجة تلقائياً للاعب المختار — لا كتابة في نهاية الجولة
+        myDB.addResult(playerName, correctCount, wrongCount, stars, playerId);
+
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.round_finished)
+                .setView(content)
+                .setPositiveButton(R.string.play_again, (d, w) -> startNewGame())
+                .setNegativeButton(R.string.go_home, (d, w) -> finish())
+                .setCancelable(false)
+                .show();
+    }
+
+    /** التالي في المجموعة، ويُعاد الخلط عند نفادها */
+    private int nextId() {
+        if (poolIndex >= pool.size()) {
+            Collections.shuffle(pool);
+            poolIndex = 0;
+        }
+        return pool.get(poolIndex++);
     }
 
     private String qParser(String strQ) {
         return strQ.replace("*", "......");
     }
 
+    /** إزالة التشكيل — يُستخدم عند إيقاف «إظهار التشكيل» في الإعدادات. */
     private String qtParser(String strQ) {
-        // Remove all Tashkeel ( U+064B to U+0653 )
         return strQ.replaceAll("[\\u064B-\\u0653]", "");
     }
 
     @Override
     public void onBackPressed() {
-        //super.onBackPressed();
-
-        // Warn the player that exiting will cancel the score!! or maybe save the score and allow resuming
-
-        // Add all strings to language strings to allow translations .
-//        new AlertDialog.Builder(this)
-//                .setMessage("هل أنت متأكد؟")
-//                .setCancelable(false)
-//                .setPositiveButton("نعم", new DialogInterface.OnClickListener() {
-//                    public void onClick(DialogInterface dialog, int id) {
-//                        finish();
-//                    }
-//                })
-//                .setNegativeButton("لا", null)
-//                .show();
-
         finish();
     }
 
@@ -317,56 +354,12 @@ public class GameActivity extends Activity {
     public void finish() {
         super.finish();
         overridePendingTransition(R.animator.activity_anime2reverse, R.animator.activity_anime1reverse);
-
     }
 
-    public void FinishTheGame(final int Correct, final int Wrong , final int result){
-
-        // نحتاج عرض النتيجة بشكل اجمل
-        new AlertDialog.Builder(this)
-                .setTitle("انتهت اللعبة")
-                .setMessage("لقد أنهيت العدد المحدد من الأسئلة،"
-                        + "\n" + "عدد الإجابات الصحيحة : " + Correct
-                        + "\n" + "عدد الإجابات الخاطئة : " + Wrong
-                        + "\n" + "النتيجة النهائية : " + result)
-                .setPositiveButton("إلعب مرة أخرى", new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        startNewGame();
-                    }
-                })
-                .setNeutralButton("احفظ النتيجة", new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        saveResult(Correct,Wrong,result);
-                    }
-                })
-                .setNegativeButton("اخرج", new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        finish();
-                    }
-                })
-                .show();
+    @Override
+    protected void onDestroy() {
+        if (myDB != null) myDB.close();
+        if (mySoundPool != null) mySoundPool.release();
+        super.onDestroy();
     }
-
-    // Add the player name and results to the database
-    public void saveResult(final int Correct, final int Wrong , final int result){
-        final EditText name = new EditText(this);
-        name.setHint("أكتب إسمك هنا");
-        new AlertDialog.Builder(this)
-                .setTitle("تسجيل نتيجة جديدة")
-                .setView(name)
-                .setCancelable(false)
-                .setNegativeButton("إلغاء",null)
-                .setPositiveButton("حفظ", new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        myDB.addResult(name.getText().toString(),Correct,Wrong,result);
-                        finish();
-                    }
-                })
-                .show();
-    }
-
 }

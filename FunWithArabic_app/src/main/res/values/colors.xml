@@ -1,19 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- ══ لوحة الألوان (مصدر واحد لكل الشاشات) ══ -->
+    <color name="brand_primary">#FF4C6FFF</color>
+    <color name="brand_primary_dark">#FF3450C8</color>
+    <color name="brand_secondary">#FFFFB020</color>
+    <color name="brand_success">#FF2EBD85</color>
+    <color name="brand_danger">#FFFF7A7A</color>
 
-    <color name="black_overlay">#66000000</color>
-    <color name="transparent">@android:color/transparent</color>
+    <color name="bg_screen">#FFF3F6FF</color>
+    <color name="surface">#FFFFFFFF</color>
+    <color name="surface_muted">#FFE9EEFF</color>
+    <color name="line_soft">#FFD9E0F5</color>
 
-    <!-- grayscale -->
-    <color name="white"     >#ffffff</color>
-    <color name="gray_light">#dbdbdb</color>
-    <color name="gray"      >#939393</color>
-    <color name="gray_dark" >#5F5F5F</color>
-    <color name="black"     >#000000</color>
+    <color name="text_primary">#FF1B2340</color>
+    <color name="text_muted">#FF6B7590</color>
+    <color name="text_on_color">#FFFFFFFF</color>
 
-    <!-- basic colors -->
-    <color name="green">#27D34D</color>
-    <color name="blue">#2A91BD</color>
-    <color name="orange">#FF9D2F</color>
-    <color name="red">#FF432F</color>
+    <!-- ألوان أزرار الإجابة (ثابتة لكل موضع) -->
+    <color name="answer_1">#FF4C6FFF</color>
+    <color name="answer_2">#FF2EBD85</color>
+    <color name="answer_3">#FFFFB020</color>
+    <color name="answer_4">#FF8B5CF6</color>
 
+    <!-- حالات الإجابة -->
+    <color name="answer_correct">#FF2EBD85</color>
+    <color name="answer_dim">#FFC9D0E3</color>
+
+    <color name="question_text">#FF1B2340</color>
+    <color name="mascot_body">#FFFFC98B</color>
+    <color name="mascot_dark">#FF3A2E24</color>
+    <color name="mascot_cheek">#FFFF9AA2</color>
+    <!-- ألوان قديمة يستخدمها التخطيطان القديمان (تُحذف في المرحلة 1ب) -->
+    <color name="white">#FFFFFFFF</color>
+    <color name="black">#FF000000</color>
+    <color name="blue">#FF0000FF</color>
+    <!-- خلفية الأيقونة التكيّفية: نفس أزرق الأيقونة -->
+    <color name="ic_launcher_background">#FF59C7F8</color>
 </resources>
