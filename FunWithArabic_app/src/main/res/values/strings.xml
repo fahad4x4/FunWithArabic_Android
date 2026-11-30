@@ -49,4 +49,7 @@
     <string name="cd_star">نجمة</string>
     <string name="cd_progress">تقدّم الجولة</string>
     <string name="cd_mascot_lion">سعد الأسد يرافقك في اللعبة</string>
+    <string name="round_result">أجبت عن %1$d من %2$d بشكل صحيح</string>
+    <string name="player_name_hint">اكتب اسمك</string>
+    <string name="save">حفظ</string>
 </resources>
