@@ -20,6 +20,17 @@
 - **التشكيل الكامل** ظاهر في كل سؤال وخياراته.
 - **RTL كامل**، أزرار ≥ 64dp، ووصف صوتي لكل عنصر تفاعلي.
 
+
+## لقطات الشاشة
+
+| الرئيسية | من يلعب؟ | الفئات |
+|---|---|---|
+| ![الرئيسية](docs/screenshots/01-home.png) | ![اللاعبون](docs/screenshots/02-players.png) | ![الفئات](docs/screenshots/03-categories.png) |
+
+| اللعب | تغذية راجعة | النتائج |
+|---|---|---|
+| ![اللعب](docs/screenshots/04-game.png) | ![تغذية راجعة](docs/screenshots/05-feedback.png) | ![النتائج](docs/screenshots/06-results.png) |
+
 ## البناء
 
 **المتطلبات:** JDK 17 · Android SDK 35
